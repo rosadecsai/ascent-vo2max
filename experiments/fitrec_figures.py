@@ -15,7 +15,7 @@ RES = os.path.join(ROOT, "results")
 FIG = os.path.join(ROOT, "report", "figures")
 EST = ["G_flat", "G_trail", "G_trail_nodesc", "G_trail_hrgap", "ASCENT"]
 LAB = {"G_flat": "Classic (recon.)", "G_trail": "Trail (recon.)", "G_trail_nodesc": "No-descent (recon.)",
-       "G_trail_hrgap": "HR-GAP (recon.)", "ASCENT": "ASCENT v1, no gait labels"}
+       "G_trail_hrgap": "HR-GAP (recon.)", "ASCENT": "ASCENT v1, no walking labels"}
 LABELS = ["8-15", "15-25", "25-40", ">40"]
 OPEN = ("G_trail", "G_trail_nodesc")
 
@@ -38,8 +38,8 @@ def fig_fitrec():
                     zorder=3, label=LAB[e])
     ax.axhline(0, color=INK2, lw=0.9, zorder=1)
     ax.set_xticks(x)
-    ax.set_xticklabels(["8–15", "15–25", "25–40", ">40"])
-    ax.set_xlabel("Climbing of the run (m of elevation gain per km)")
+    ax.set_xticklabels(["8–15", "15–25", "25–40", "≥40"])
+    ax.set_xlabel("Climbing of the run (m·km$^{-1}$: elevation gain per km)")
     ax.set_ylabel("Estimate minus the same runner's\nflat runs (" + UNIT + ")")
     ax.set_title("Terrain-associated difference", loc="left")
     ax.grid(axis="x", visible=False)
@@ -54,7 +54,7 @@ def fig_fitrec():
     ax.set_yticks(range(len(EST)))
     ax.set_yticklabels([LAB[e] for e in EST])
     ax.invert_yaxis()
-    ax.set_xlabel("Change of the estimate per 10 m/km\nof climbing (" + UNIT + ")")
+    ax.set_xlabel("Change of the estimate per 10 m·km$^{-1}$\nof climbing (" + UNIT + ")")
     ax.set_title("Within-runner slope", loc="left")
     ax.grid(axis="y", visible=False)
     fig.tight_layout()

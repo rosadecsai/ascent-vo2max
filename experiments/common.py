@@ -8,7 +8,7 @@ KINDS = ["road_flat", "road_hilly", "trail_runnable", "mountain", "skyrun"]
 SURF = {"road_flat": "road", "road_hilly": "road", "trail_runnable": "trail",
         "mountain": "trail", "skyrun": "trail"}
 LABEL = {"road_flat": "Flat road", "road_hilly": "Hilly road", "trail_runnable": "Runnable trail",
-         "mountain": "Mountain trail", "skyrun": "Sky/alpine"}
+         "mountain": "Mountain trail", "skyrun": "Alpine"}
 
 
 def run_estimators(s, runner, kind, cfg=None, variants=("flat", "trail", "trail_hrgap", "trail_nodesc"),

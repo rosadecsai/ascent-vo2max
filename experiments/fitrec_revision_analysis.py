@@ -28,6 +28,10 @@ W = 30 * 86400
 BINS, LABELS = [8, 15, 25, 40], ["8-15", "15-25", "25-40", ">40"]
 NB = 2000
 TRIM = 0.1
+# Seed of the bootstrap of each estimator on all runners.  The same analysis repeated in another table
+# (the base rows of the anchor, HRmax and decomposition tables) uses the same seed and gives the same interval.
+SEED_ALL = {"G_flat": 10, "G_trail": 11, "G_trail_nodesc": 12, "G_trail_hrgap": 13, "ASCENT": 14, "ASCENT_gh": 15,
+            "T_road": 91, "D_road": 92, "v2_road": 93, "v2_trail": 94, "v2": 95}
 
 
 def bin_of(c):
@@ -180,7 +184,7 @@ def paired(df, e1, e2, label, seed=0, nb=NB):
     return out
 
 
-def windows(df, nb=500):
+def windows(df, nb=NB):
     """Width of the comparator window: +-15, +-60 and +-90 days instead of +-30 (classic, HR-GAP, v1)."""
     global W
     rows, info = [], {}
@@ -268,7 +272,8 @@ def main():
     EST = ["G_flat", "G_trail", "G_trail_nodesc", "G_trail_hrgap", "ASCENT", "ASCENT_gh"]
     S_all = {e: build(df, e) for e in EST}
     for k, e in enumerate(EST):
-        tabs += summarise(S_all[e], f"all|{e}", seed=10 + k)
+        assert SEED_ALL[e] == 10 + k
+        tabs += summarise(S_all[e], f"all|{e}", seed=SEED_ALL[e])
     # coverage: available runs per bin (valid estimate) and runs with / without comparator
     cov = []
     for e in EST + ["v2"]:
@@ -347,9 +352,9 @@ def main():
     pd.DataFrame(tabs).to_csv(os.path.join(OUT, "gaps_partial.csv"), index=False)
     # ---- E. heart-rate anchors ----------------------------------------------------------------
     for e in ["G_flat", "G_trail_hrgap", "v2"]:
-        tabs += summarise(build(df, e), f"anchor_base|{e}", seed=70, nb=500)
+        tabs += summarise(build(df, e), f"anchor_base|{e}", seed=SEED_ALL[e])
         for a in ["rest45", "rest65", "maxm10", "maxp10"]:
-            tabs += summarise(build(df, f"{e}_{a}"), f"anchor_{a}|{e}", seed=70, nb=500)
+            tabs += summarise(build(df, f"{e}_{a}"), f"anchor_{a}|{e}", seed=70)
     J["anchor_levels"] = {e: {a: float(df[df.cls == "flat"][c].mean()) for a, c in
                               [("base", e)] + [(a, f"{e}_{a}") for a in ["rest45", "rest65", "maxm10", "maxp10"]]}
                           for e in ["G_flat", "G_trail_hrgap", "v2"]}
@@ -361,7 +366,7 @@ def main():
     # ---- F. decomposition of the revision -----------------------------------------------------
     for split, fr in (("test", test), ("dev", dev), ("allr", df)):
         for k, e in enumerate(["ASCENT", "T_road", "D_road", "v2_road", "v2_trail", "v2", "G_trail_hrgap", "G_trail_nodesc", "G_flat"]):
-            tabs += summarise(build(fr, e), f"{split}|{e}", seed=90 + k)
+            tabs += summarise(build(fr, e), f"{split}|{e}", seed=SEED_ALL[e] if split == "allr" else 90 + k)
     for a, b_ in (("v2", "G_trail_hrgap"), ("v2", "v2_road"), ("v2_road", "ASCENT"), ("v2_road", "G_trail_hrgap"), ("v2", "ASCENT")):
         tabs += paired(test, a, b_, f"paired_test|{a}-{b_}", seed=120)
     J["split"] = dict(test_runners=int(test.userId.nunique()), dev_runners=int(dev.userId.nunique()),
@@ -404,7 +409,7 @@ def main():
     med = df.spacing.median()
     for nm, fr in (("fine", df[df.spacing <= 7]), ("coarse", df[df.spacing > 7])):
         for e in ["G_flat", "G_trail_hrgap", "ASCENT"]:
-            tabs += summarise(build(fr, e), f"spacing_{nm}|{e}", seed=140, nb=500)
+            tabs += summarise(build(fr, e), f"spacing_{nm}|{e}", seed=140)
     J["spacing"] = dict(median=float(med), fine_runs=int((df.spacing <= 7).sum()), coarse_runs=int((df.spacing > 7).sum()),
                         by_bin={b: float(df[df.bin == b].spacing.median()) for b in ["flat"] + LABELS})
 

@@ -116,11 +116,11 @@ def fig_example(seed=7, kind="mountain"):
                 drift=a["drift"], shares=a["weight_share"])
 
 
-MECH_LABEL = {"gps_bias": "GPS path shortening", "terrain": "terrain roughness (unknown η)",
-              "ecc": "HR excess on descents", "kinetics": "HR kinetics (lag)",
-              "drift": "cardiac drift", "altitude": "altitude", "stops": "stops",
-              "walk": "power-hiking (walking uphill)", "econ_mismatch": "individual economies",
-              "curvature": "HR–VO$_2$ curvature", "obstacles": "obstacles"}
+MECH_LABEL = {"gps_bias": "GPS path shortening (M5)", "terrain": "terrain roughness (M5)",
+              "ecc": "HR excess on descents (M4)", "kinetics": "HR kinetics (M3)",
+              "drift": "cardiac drift (M7)", "altitude": "altitude (M6)", "stops": "stops",
+              "walk": "power-hiking (M2)", "econ_mismatch": "individual economy",
+              "curvature": "curved HR–VO$_2$ relation", "obstacles": "obstacles"}
 
 
 def fig_attribution(kinds=("trail_runnable", "mountain", "skyrun")):
@@ -146,7 +146,7 @@ def fig_attribution(kinds=("trail_runnable", "mountain", "skyrun")):
         ax.set_yticklabels([MECH_LABEL[m] for m in mechs])
         ax.invert_yaxis()
         ax.set_title(LABEL[kind], loc="left")
-        ax.set_xlabel("Change of the error\n(" + UNIT + ")")
+        ax.set_xlabel("Contribution to the error\n(" + UNIT + ")")
         ax.grid(axis="y", visible=False)
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=2, fontsize=7.5, bbox_to_anchor=(0.5, 1.05))

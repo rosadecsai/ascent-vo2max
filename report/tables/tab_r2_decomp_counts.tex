@@ -1,0 +1,33 @@
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{Climbing class (\mkm)} \\ \cmidrule(lr){3-6}
+Runners & Estimator & 8--15 & 15--25 & 25--40 & $\geq$40 \\
+\midrule
+Test half & \ascent{} v1 (no walking labels) & 66 (664) & 60 (297) & 68 (374) & 32 (179) \\
+ & \quad HR lag fixed at 55 s only & 66 (664) & 60 (297) & 68 (371) & 32 (178) \\
+ & \quad tighter drift prior only & 66 (664) & 60 (292) & 68 (373) & 33 (180) \\
+ & \quad both: v2 with a constant road prior & 66 (664) & 60 (292) & 68 (372) & 32 (179) \\
+ & \quad both, with a constant trail prior & 66 (659) & 60 (292) & 67 (368) & 32 (178) \\
+ & \ascent{} v2 (both + climbing prior) & 66 (664) & 60 (292) & 68 (369) & 32 (178) \\
+ & HR-GAP reconstruction & 66 (615) & 59 (278) & 68 (359) & 32 (137) \\
+ & No-descent reconstruction & 66 (614) & 59 (275) & 66 (343) & 29 (112) \\
+\addlinespace[2pt]
+Development half & \ascent{} v1 (no walking labels) & 57 (516) & 53 (263) & 51 (367) & 30 (152) \\
+ & \quad HR lag fixed at 55 s only & 57 (516) & 52 (261) & 51 (366) & 30 (151) \\
+ & \quad tighter drift prior only & 57 (522) & 54 (266) & 52 (368) & 30 (154) \\
+ & \quad both: v2 with a constant road prior & 57 (522) & 53 (264) & 52 (367) & 30 (153) \\
+ & \quad both, with a constant trail prior & 57 (501) & 51 (260) & 51 (365) & 30 (148) \\
+ & \ascent{} v2 (both + climbing prior) & 57 (520) & 53 (263) & 51 (366) & 30 (151) \\
+ & HR-GAP reconstruction & 55 (457) & 46 (227) & 49 (307) & 28 (113) \\
+ & No-descent reconstruction & 55 (452) & 45 (224) & 49 (302) & 25 (86) \\
+\addlinespace[2pt]
+All runners & \ascent{} v1 (no walking labels) & 123 (1\,180) & 113 (560) & 119 (741) & 62 (331) \\
+ & \quad HR lag fixed at 55 s only & 123 (1\,180) & 112 (558) & 119 (737) & 62 (329) \\
+ & \quad tighter drift prior only & 123 (1\,186) & 114 (558) & 120 (741) & 63 (334) \\
+ & \quad both: v2 with a constant road prior & 123 (1\,186) & 113 (556) & 120 (739) & 62 (332) \\
+ & \quad both, with a constant trail prior & 123 (1\,160) & 111 (552) & 118 (733) & 62 (326) \\
+ & \ascent{} v2 (both + climbing prior) & 123 (1\,184) & 113 (555) & 119 (735) & 62 (329) \\
+ & HR-GAP reconstruction & 121 (1\,072) & 105 (505) & 117 (666) & 60 (250) \\
+ & No-descent reconstruction & 121 (1\,066) & 104 (499) & 115 (645) & 54 (198) \\
+\bottomrule
+\end{tabular}

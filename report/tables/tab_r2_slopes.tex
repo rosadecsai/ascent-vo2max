@@ -1,0 +1,15 @@
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Estimator & Development half & Test half & All runners \\
+\midrule
+\ascent{} v1 (no walking labels) & $-$0.14 [$-$0.65, +0.36] (74) & +0.12 [$-$0.30, +0.54] (83) & 0.00 [$-$0.33, +0.32] (157) \\
+\quad HR lag fixed at 55 s only & $-$0.04 [$-$0.52, +0.45] (74) & +0.16 [$-$0.23, +0.55] (83) & +0.07 [$-$0.23, +0.37] (157) \\
+\quad tighter drift prior only & $-$0.06 [$-$0.49, +0.37] (74) & +0.08 [$-$0.32, +0.49] (83) & +0.02 [$-$0.27, +0.31] (157) \\
+\quad both: v2 with a constant road prior & +0.04 [$-$0.42, +0.50] (74) & +0.19 [$-$0.19, +0.58] (83) & +0.12 [$-$0.17, +0.42] (157) \\
+\quad both, with a constant trail prior & $-$0.02 [$-$0.47, +0.42] (73) & +0.04 [$-$0.38, +0.46] (82) & +0.01 [$-$0.29, +0.31] (155) \\
+\ascent{} v2 (both + climbing prior) & +0.77 [+0.26, +1.27] (74) & +0.92 [+0.50, +1.34] (83) & +0.85 [+0.53, +1.17] (157) \\
+\addlinespace[2pt]
+HR-GAP reconstruction & $-$0.06 [$-$0.39, +0.27] (72) & $-$0.06 [$-$0.40, +0.29] (83) & $-$0.06 [$-$0.29, +0.18] (155) \\
+No-descent reconstruction & +0.68 [+0.27, +1.08] (72) & +0.63 [+0.25, +1.01] (82) & +0.65 [+0.38, +0.93] (154) \\
+\bottomrule
+\end{tabular}

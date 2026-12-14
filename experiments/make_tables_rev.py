@@ -19,8 +19,8 @@ TAB = os.path.join(ROOT, "report", "tables")
 NUM = {}
 LABELS = ["8-15", "15-25", "25-40", ">40"]
 BT = {"8-15": "A", "15-25": "B", "25-40": "C", ">40": "D"}
-BL = {"8-15": "8--15", "15-25": "15--25", "25-40": "25--40", ">40": "$>$40"}
-RELEASE, RELEASE_SUBMITTED = "v1.1.0", "v1.0.0"
+BL = {"8-15": "8--15", "15-25": "15--25", "25-40": "25--40", ">40": r"$\geq$40"}
+RELEASE, RELEASE_SUBMITTED = "v1.2.0", "v1.0.0"
 DELTA = 3.5
 
 
@@ -57,7 +57,7 @@ SETTAG = {"all": "All", "common": "Common", "matched": "Matched", "matched_test"
           "anchor_rest45": "AnchorRestLo", "anchor_rest65": "AnchorRestHi", "anchor_maxm10": "AnchorMaxLo",
           "anchor_maxp10": "AnchorMaxHi", "test": "Test", "dev": "Dev", "allr": "Allr", "spacing_fine": "SpacingFine",
           "spacing_coarse": "SpacingCoarse", "paired_test": "PairedTest", "win15": "WinFifteen", "win60": "WinSixty",
-          "win90": "WinNinety"}
+          "win90": "WinNinety", "nodup": "Nodup"}
 ESTTAG = {"G_flat": "Gflat", "G_trail": "Gtrail", "G_trail_nodesc": "Gnodesc", "G_trail_hrgap": "Ghrgap", "ASCENT": "VOne",
           "ASCENT_gh": "VOneGh", "T_road": "TRoad", "D_road": "DRoad", "v2_road": "VTwoRoad", "v2_trail": "VTwoTrail", "v2": "VTwo"}
 
@@ -72,6 +72,9 @@ def esttag(e):
 
 def load():
     T = pd.read_csv(os.path.join(REV, "gaps.csv"))
+    nodup = os.path.join(RES, "revision2", "gaps_nodup.csv")      # test without repeated records (fitrec_duplicates.py)
+    if os.path.exists(nodup):
+        T = pd.concat([T, pd.read_csv(nodup)], ignore_index=True)
     J = json.load(open(os.path.join(REV, "summary.json")))
     T[["set", "est"]] = T.label.str.split("|", expand=True)
     return T, J
@@ -106,10 +109,10 @@ def tab_fitrec(T, J):
     fx = pd.read_csv(os.path.join(RES, "fitrec_effects.csv")).set_index("estimator")
     rows = [("G_flat", "Classic reconstruction"), ("G_trail", "Trail reconstruction"), ("G_trail_nodesc", "No-descent reconstruction"),
             ("G_trail_hrgap", "HR-GAP reconstruction"), ("ASCENT_gh", "\\ascent{} v1, walking labels"),
-            ("ASCENT", "\\ascent{} v1, no gait labels")]
+            ("ASCENT", "\\ascent{} v1, no walking labels")]
     L = [r"\begin{tabular}{@{}lrrrrrr@{}}", r"\toprule",
          r" & \multicolumn{4}{c}{Climbing class (\mkm)} & & \\ \cmidrule(lr){2-5}",
-         r"Estimator & 8--15 & 15--25 & 25--40 & $>$40 & Slope per 10 \mkm & Valid (\%) \\", r"\midrule"]
+         r"Estimator & 8--15 & 15--25 & 25--40 & $\geq$40 & Slope per 10 \mkm & Valid (\%) \\", r"\midrule"]
     for e, lab in rows:
         cells = [cell(T, "all", e, b) for b in LABELS]
         L.append(f"{lab} & " + " & ".join(cells) + f" & {f(fx.loc[e, 'slope10'], 2)} {ci(fx.loc[e, 'slope_lo'], fx.loc[e, 'slope_hi'], 2)}"
@@ -117,7 +120,7 @@ def tab_fitrec(T, J):
         ns = []
         for b in LABELS:
             r = T[(T.set == "all") & (T.est == e) & (T.bin == b)].iloc[0]
-            ns.append(f"{int(r.n_runners)} ({int(r.n_runs)})")
+            ns.append(f"{int(r.n_runners)} ({int(r.n_runs):,})".replace(",", "\\,"))
         L.append(r"\quad runners (runs) & " + " & ".join(ns) + f" & {int(fx.loc[e, 'n_users_slope'])} & \\\\")
         if e != rows[-1][0]:
             L.append(r"\addlinespace[2pt]")
@@ -128,13 +131,14 @@ def tab_fitrec(T, J):
 def tab_robust(T, J):
     L = [r"\begin{tabular}{@{}lrrrr@{}}", r"\toprule",
          r" & \multicolumn{2}{c}{Classic reconstruction} & \multicolumn{2}{c}{HR-GAP reconstruction} \\ \cmidrule(lr){2-3}\cmidrule(lr){4-5}",
-         r"Analysis & 25--40 & $>$40 & 25--40 & $>$40 \\", r"\midrule"]
+         r"Analysis & 25--40 \mkm & $\geq$40 \mkm & 25--40 \mkm & $\geq$40 \mkm \\", r"\midrule"]
     spec = [("All runs with an estimate (Table~\\ref{tab:fitrec})", "all", ""),
-            ("Common set: runs valid for all five methods", "common", ""),
+            ("Common set: runs with an estimate by the four reconstructions and \\ascent{} v1", "common", ""),
             ("Comparators of similar duration and intensity", "matched", ""),
             ("Comparators within $\\pm$15 days (instead of $\\pm$30)", "win15", ""),
             ("Comparators within $\\pm$60 days", "win60", ""),
             ("Comparators within $\\pm$90 days", "win90", ""),
+            ("Without repeated records (one record per session)", "nodup", ""),
             (None, None, None),
             ("\\HRrest{} 45 (instead of 55)", "anchor_rest45", "_rest45"),
             ("\\HRrest{} 65", "anchor_rest65", "_rest65"),
@@ -153,7 +157,7 @@ def tab_robust(T, J):
     write("tab_r1_robust", L)
 
 
-V2ROWS = [("ASCENT", "\\ascent{} v1 (no gait labels)"), ("T_road", "\\quad HR lag fixed at 55 s only"),
+V2ROWS = [("ASCENT", "\\ascent{} v1 (no walking labels)"), ("T_road", "\\quad HR lag fixed at 55 s only"),
           ("D_road", "\\quad tighter drift prior only"), ("v2_road", "\\quad both: v2 with a constant road prior"),
           ("v2_trail", "\\quad both, with a constant trail prior"), ("v2", "\\ascent{} v2 (both + climbing prior)"),
           ("G_trail_hrgap", "HR-GAP reconstruction"), ("G_trail_nodesc", "No-descent reconstruction")]
@@ -164,7 +168,7 @@ def tab_v2(T, J):
     val = J["valid_hilly"]["test"]
     L = [r"\begin{tabular}{@{}lrrrrrr@{}}", r"\toprule",
          r" & \multicolumn{4}{c}{Climbing class (\mkm)} & & \\ \cmidrule(lr){2-5}",
-         r"Estimator & 8--15 & 15--25 & 25--40 & $>$40 & Session SD & Valid (\%) \\", r"\midrule"]
+         r"Estimator & 8--15 & 15--25 & 25--40 & $\geq$40 & Session SD & Valid (\%) \\", r"\midrule"]
     for e, lab in V2ROWS:
         if e == "G_trail_hrgap":
             L.append(r"\addlinespace[2pt]")
@@ -184,14 +188,15 @@ def tab_flow(J):
              "moving > 80 % of the time": "Moving more than 80\\,\\% of the time",
              "median HR > 100 bpm": "Median heart rate above 100 bpm",
              "mean sample spacing <= 30 s": "Mean sample spacing of at most 30 s",
-             "mean altitude -100 to 3500 m": "Mean altitude between $-100$ and 3500 m$^{a}$",
+             "mean altitude -100 to 3500 m": "Mean altitude between $-100$ and 3\\,500 m$^{a}$",
              "climbing <= 150 m/km": "Climbing of at most 150 \\mkm$^{a}$",
              "gain/loss imbalance <= 0.5": "Imbalance between elevation gain and loss of at most 0.5$^{a}$",
              "altitude roughness <= 5 m": "Altitude roughness of at most 5 m$^{a}$",
              ">= 5 flat and >= 5 hilly runs per runner": "Runners with at least 5 flat and 5 hilly runs",
              "most recent 30 flat, 60 hilly, 20 intermediate": "Most recent 30 flat, 60 hilly and 20 intermediate runs per runner"}
     for r in J["flow"]:
-        L.append(f"{names[r['step']]} & {r['runs']:,} & {r['runners']:,} \\\\".replace(",", "\\,"))
+        th = lambda n: f"{n:,}".replace(",", "\\,")
+        L.append(f"{names[r['step']]} & {th(r['runs'])} & {th(r['runners'])} \\\\")
     L += [r"\bottomrule", r"\multicolumn{3}{@{}l}{\footnotesize $^{a}$ Altitude conditions added after a first pass (Section~\ref{s:chron}).}",
           r"\end{tabular}"]
     write("tab_r1_flow", L)
@@ -247,7 +252,7 @@ def tab_matching(J):
 
 
 def tab_sets(T):
-    L = [r"\begin{tabular}{@{}llrrrr@{}}", r"\toprule", r"Set of runs & Estimator & 8--15 & 15--25 & 25--40 & $>$40 \\", r"\midrule"]
+    L = [r"\begin{tabular}{@{}llrrrr@{}}", r"\toprule", r"Set of runs & Estimator & 8--15 & 15--25 & 25--40 & $\geq$40 \\", r"\midrule"]
     for s, lab in (("all", "All runs with an estimate"), ("common", "Common set"), ("matched", "Comparable comparators")):
         for k, e in enumerate(["G_flat", "G_trail", "G_trail_nodesc", "G_trail_hrgap", "ASCENT"]):
             L.append(f"{lab if k == 0 else ''} & {ENAME[e]} & " + " & ".join(cell(T, s, e, b, n=True) for b in LABELS) + r" \\")
@@ -258,13 +263,13 @@ def tab_sets(T):
 
 def tab_anchors(T, J):
     L = [r"\begin{tabular}{@{}llrrrrrr@{}}", r"\toprule",
-         r"Estimator & Anchors (bpm) & 8--15 & 15--25 & 25--40 & $>$40 & Flat level & Valid (\%) \\", r"\midrule"]
+         r"Estimator & Anchors (bpm) & 8--15 & 15--25 & 25--40 & $\geq$40 & Flat level & Valid (\%) \\", r"\midrule"]
     an = [("anchor_base", "", "\\HRrest{} 55, \\HRmax{} as derived", "base"), ("anchor_rest45", "_rest45", "\\HRrest{} 45", "rest45"),
           ("anchor_rest65", "_rest65", "\\HRrest{} 65", "rest65"), ("anchor_maxm10", "_maxm10", "\\HRmax{} $-$10", "maxm10"),
           ("anchor_maxp10", "_maxp10", "\\HRmax{} $+$10", "maxp10")]
     for e in ["G_flat", "G_trail_hrgap", "v2"]:
         for k, (s, suf, lab, key) in enumerate(an):
-            L.append(f"{ENAME[e] if k == 0 else ''} & {lab} & " + " & ".join(cell(T, s, e, b) for b in LABELS)
+            L.append(f"{ENAME[e] if k == 0 else ''} & {lab} & " + " & ".join(cell(T, s, e, b, n=True) for b in LABELS)
                      + f" & {J['anchor_levels'][e][key]:.1f} & {J['anchor_cov'][e][key]:.0f} \\\\")
         L.append(r"\addlinespace[2pt]")
     L = L[:-1] + [r"\bottomrule", r"\end{tabular}"]
@@ -272,7 +277,7 @@ def tab_anchors(T, J):
 
 
 def tab_spacing(T, J):
-    L = [r"\begin{tabular}{@{}llrrrr@{}}", r"\toprule", r"Sample spacing & Estimator & 8--15 & 15--25 & 25--40 & $>$40 \\", r"\midrule"]
+    L = [r"\begin{tabular}{@{}llrrrr@{}}", r"\toprule", r"Sample spacing & Estimator & 8--15 & 15--25 & 25--40 & $\geq$40 \\", r"\midrule"]
     for s, lab in (("spacing_fine", f"Up to 7 s ({J['spacing']['fine_runs']:,} runs)".replace(",", "\\,")),
                    ("spacing_coarse", f"Above 7 s ({J['spacing']['coarse_runs']:,} runs)".replace(",", "\\,"))):
         for k, e in enumerate(["G_flat", "G_trail_hrgap", "ASCENT"]):
@@ -283,7 +288,7 @@ def tab_spacing(T, J):
 
 
 def tab_decomp(T, J):
-    L = [r"\begin{tabular}{@{}llrrrr@{}}", r"\toprule", r"Runners & Estimator & 8--15 & 15--25 & 25--40 & $>$40 \\", r"\midrule"]
+    L = [r"\begin{tabular}{@{}llrrrr@{}}", r"\toprule", r"Runners & Estimator & 8--15 & 15--25 & 25--40 & $\geq$40 \\", r"\midrule"]
     for s, lab in (("dev", f"Development half ({J['split']['dev_runners']})"), ("test", f"Test half ({J['split']['test_runners']})"),
                    ("allr", "All runners")):
         for k, (e, nm) in enumerate(V2ROWS):
@@ -294,7 +299,7 @@ def tab_decomp(T, J):
 
 
 def tab_equiv(T):
-    L = [r"\begin{tabular}{@{}llrrrr@{}}", r"\toprule", r"Estimator & Quantity & 8--15 & 15--25 & 25--40 & $>$40 \\", r"\midrule"]
+    L = [r"\begin{tabular}{@{}llrrrr@{}}", r"\toprule", r"Estimator & Quantity & 8--15 & 15--25 & 25--40 & $\geq$40 \\", r"\midrule"]
     out = {}
     for e, nm in (("v2", "\\ascent{} v2"), ("v2_road", "v2 with a constant road prior"), ("ASCENT", "\\ascent{} v1"),
                   ("G_trail_hrgap", "HR-GAP reconstruction"), ("G_trail_nodesc", "No-descent reconstruction"), ("G_flat", "Classic reconstruction")):
@@ -302,7 +307,7 @@ def tab_equiv(T):
         L.append(f"{nm} & 90\\,\\% interval & " + " & ".join(ci(a, b) for a, b in zip(r.lo90, r.hi90)) + r" \\")
         marg = np.maximum(r.lo90.abs(), r.hi90.abs())
         L.append(" & smallest margin & " + " & ".join(f"{np.ceil(m * 10) / 10:.1f}" for m in marg) + r" \\")
-        L.append(f" & equivalent at $\\pm${DELTA} & " + " & ".join("yes" if m <= DELTA else "no" for m in marg) + r" \\")
+        L.append(f" & interval within $\\pm${DELTA} & " + " & ".join("yes" if m <= DELTA else "no" for m in marg) + r" \\")
         L.append(r"\addlinespace[2pt]")
         out[e] = np.ceil(marg.values * 10) / 10
     L = L[:-1] + [r"\bottomrule", r"\end{tabular}"]
