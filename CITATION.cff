@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "ASCENT: terrain dependence of heart-rate-based VO2max estimates"
-version: 1.1.0
+version: 1.2.0
 authors:
   - family-names: "García"
     given-names: "José A."
@@ -15,12 +15,12 @@ authors:
     given-names: "J."
     orcid: "https://orcid.org/0000-0001-7181-1554"
     affiliation: "University of Granada"
-date-released: 2026-11-13
+date-released: 2026-12-13
 license: MIT
 repository-code: "https://github.com/rosadecsai/ascent-vo2max"
 preferred-citation:
   type: unpublished
-  title: "Terrain dependence of heart-rate-based VO2max estimates: a laboratory-free within-runner field test on 9962 runs, simulated mechanisms and a proof-of-concept estimator"
+  title: "Terrain dependence of heart-rate-based VO2max estimates: a laboratory-free within-runner field test, simulated mechanisms and a proof-of-concept estimator"
   authors:
     - family-names: "García"
       given-names: "José A."

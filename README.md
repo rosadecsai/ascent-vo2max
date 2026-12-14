@@ -1,14 +1,23 @@
 # ASCENT — terrain dependence of heart-rate-based VO2max estimates
 
 Code accompanying the article *"Terrain dependence of heart-rate-based VO2max estimates: a
-laboratory-free within-runner field test on 9962 runs, simulated mechanisms and a proof-of-concept
+laboratory-free within-runner field test, simulated mechanisms and a proof-of-concept
 estimator"* (J. A. García, R. Rodriguez-Sánchez and J. Fdez-Valdivia, University of Granada),
 under review, and the earlier preprint (`report/arxiv.tex`, `report/arxiv.pdf`).
 
-**Releases.** `v1.0.0` is the code of the original submission. `v1.1.0` is the code of the first
-revision: the estimators and their settings are identical; the revision adds analyses (bootstrap
-intervals, counts, comparators, common set, heart-rate anchors, sample spacing, decomposition of
-v2, equivalence), redrawn figures and new tables.
+**Releases.** `v1.0.0` is the code of the original submission, `v1.1.0` that of the first revision
+and `v1.2.0` that of the second revision. The estimators and their settings are identical in the
+three. The first revision added analyses (bootstrap intervals, counts, comparators, common set,
+heart-rate anchors, sample spacing, decomposition of v2, equivalence), redrawn figures and new
+tables. The second added the runs that enter the matched comparison, the separation of the
+arithmetic and eligibility effects of HRmax, the counts behind the decomposition, the within-runner
+slope of every configuration of ASCENT, the session-to-session spread on common flat runs, the
+contribution of the simulated mechanisms to the difference between terrains, an indicative
+sample size, and a check of the records that the dataset stores more than once
+(`fitrec_duplicates.py`: 221 of the 9962 selected records repeat another record of the same
+session; without them no trimmed mean changes by more than 0.15 ml/kg/min). Every two-level bootstrap interval of a trimmed mean now uses 2000 resamples (some robustness rows used 500 in
+`v1.1.0`); no point estimate changed. The top climbing class is labelled ">=40 m/km" in the article
+(it always included 40); the result files keep the internal key `>40` for it.
 
 **What the code does and does not show.** The field test compares the estimate from a run with
 the estimates from the same runner's flat runs. It measures whether an estimator depends on
@@ -44,28 +53,36 @@ experiments/
   fitrec_describe.py, fitrec_run.py, fitrec_analysis.py, fitrec_diag.py, fitrec_v2.py
                     within-runner field test on the FitRec (Endomondo) dataset (original submission)
   fitrec_revision.py, fitrec_revision_analysis.py
-                    analyses added in revision: bootstrap intervals, counts, comparators, common
-                    set, heart-rate anchors, sample spacing, decomposition of v2, equivalence
+                    analyses added in the first revision: bootstrap intervals, counts, comparators,
+                    common set, heart-rate anchors, sample spacing, decomposition of v2, equivalence
+                    (the two-level bootstrap, with shared comparators, is the function `boot`)
+  fitrec_revision2_analysis.py, fitrec_duplicates.py
+                    analyses added in the second revision: runs that enter the matched comparison,
+                    arithmetic and eligibility effects of HRmax, within-runner slopes of every
+                    configuration, spread on common flat runs, two-level vs runner-only bootstrap,
+                    mechanism contributions to the difference between terrains, indicative sample size
   sim_v2.py, sim_sampling.py
                     simulation replay of v2, and of the field recording conditions
-  fitrec_figures.py, make_tables_rev.py
-                    figure and tables of the revised article (numbers_rev.tex, tables/tab_r1_*.tex)
+  fitrec_figures.py, make_tables_rev.py, make_tables_rev2.py
+                    figure and tables of the revised article (numbers_rev.tex, numbers_rev2.tex,
+                    tables/tab_r1_*.tex, tables/tab_r2_*.tex)
   common.py, figstyle.py
 tests/              sanity tests (physiology values, recovery in idealised worlds, file readers)
 results/            result files (pickles/CSVs) and frozen_ascent_config.json
 tools/              filtrar_fitrec.py (FitRec extraction) and session-specific helpers
-report/             preprint (arxiv.tex, arxiv.pdf), number macros (numbers.tex, numbers_rev.tex), tables, figures
+report/             preprint (arxiv.tex, arxiv.pdf), number macros (numbers.tex, numbers_rev.tex, numbers_rev2.tex), tables, figures
 ```
 
 ## Versions
 
-- **v1**: the configuration frozen before the case study (report Sections 4-8).
+- **v1**: the configuration frozen after the simulation study, before any field data were seen.
 - **v2** (default in the command-line tool; `es.ascent_v2`): fixed 55-s HR lag, climbing-based
   terrain prior when the surface is unknown (`surface_class="auto"`), tighter drift prior, and no
-  gait labels without cadence. Chosen on half of the Endomondo runners and evaluated once on the
+  speed-based walking labels when cadence is missing. Chosen on half of the Endomondo runners and evaluated once on the
   other half, which is not a fully independent sample (the diagnosis that motivated the changes
-  used runs of all runners). Most of its effect on the field test comes from the climbing-based
-  prior, a correction tied to the same variable that defines the classes of the test.
+  used runs of all runners). Its effect on the field test comes from the climbing-based
+  prior, a correction tied to the same variable that defines the classes of the test; with it the
+  estimate of v2 rises with climbing (within-runner slope of about +0.9 ml/kg/min per 10 m/km).
   `es.ascent(...)` with default `AscentConfig()` is still v1, so every earlier result reproduces.
 
 ## Run it on your own activities
@@ -105,27 +122,41 @@ for day, value, sd, is_race in sessions:
 
 ## Reproducing the results
 
+Run the steps in this order (times on 2 CPU cores):
+
 ```
 python3 -m pytest -q tests
 cd experiments
-python3 run_sim.py all                 # ~17 min on 2 cores (main, ablation, sensitivity, longitudinal)
-python3 -c "import run_sim; run_sim.run_extra('ablation_matched', 150); run_sim.run_mismatch(100)"   # ~11 min
-python3 attribution.py 60              # ~3 min
-python3 run_real.py && python3 real_sensitivity.py      # case study on the authors' own activities (data not public; not part of the preprint)
-python3 figures.py main example attribution ablation sensitivity longitudinal   # add "real" only with the case-study data
-python3 make_tables.py
-# FitRec within-runner field test (download endomondoHR.json.gz from the FitRec page first, ~2 GB):
+
+# 1. Simulation (about 30 min)
+python3 run_sim.py all                 # main comparison, ablation, sensitivity, longitudinal
+python3 -c "import run_sim; run_sim.run_extra('ablation_matched', 150); run_sim.run_mismatch(100)"
+python3 attribution.py 60              # mechanism experiment
+
+# 2. Field test on FitRec (download endomondoHR.json.gz from the FitRec page first, ~2 GB; about 25 min)
 python3 ../tools/filtrar_fitrec.py /path/to/endomondoHR.json.gz   # writes fitrec_runs_*.npz + index (move to data/fitrec/)
-python3 fitrec_describe.py && python3 fitrec_run.py && python3 fitrec_analysis.py && python3 fitrec_diag.py && python3 fitrec_figures.py
-# ASCENT v2 (development half, test half, simulation replay, case study):
-python3 fitrec_v2.py dev && python3 fitrec_v2.py test v1 TAD && python3 sim_v2.py main 300 && python3 sim_v2.py mismatch 100 && python3 real_v2.py
-# Analyses, figure and tables of the revised article (about 25 min on 2 cores):
+python3 fitrec_describe.py && python3 fitrec_run.py && python3 fitrec_analysis.py && python3 fitrec_diag.py
+
+# 3. ASCENT v2: development half, test half, simulation replays
+python3 fitrec_v2.py dev && python3 fitrec_v2.py test v1 TAD && python3 sim_v2.py main 300 && python3 sim_v2.py mismatch 100
+
+# 4. Analyses added in the two revisions (about 30 min; the bootstrap takes most of it)
 python3 fitrec_revision.py && python3 fitrec_revision_analysis.py && python3 sim_sampling.py
-python3 fitrec_figures.py && python3 make_tables_rev.py
-cd ../report && pdflatex arxiv.tex && pdflatex arxiv.tex && pdflatex arxiv.tex   # 3 passes for the contents
-# numbers.tex and tables/ are committed, so the PDF rebuilds without re-running the experiments
-# (results/*.pkl are not in the repository; the CSV summaries are).
+python3 fitrec_revision2_analysis.py   # needs the output of fitrec_revision_analysis.py
+python3 fitrec_duplicates.py           # repeated records: counts and the test without them
+
+# 5. Figures, then tables and number macros (after all the steps above)
+python3 figures.py main example attribution ablation sensitivity longitudinal
+python3 fitrec_figures.py
+python3 make_tables.py && python3 make_tables_rev.py && python3 make_tables_rev2.py
+
+# Optional: case study on the authors' own activities (data not public; not part of the article)
+# python3 run_real.py && python3 real_sensitivity.py && python3 real_v2.py && python3 figures.py real
 ```
+
+`report/numbers*.tex` and `report/tables/` are committed, so the numbers quoted in the article can be
+checked without re-running the experiments (`results/*.pkl` are not in the repository; the CSV and
+JSON summaries are). The preprint rebuilds with `cd report && pdflatex arxiv.tex` (three passes).
 
 Seeds are fixed. Requirements: Python ≥ 3.10, numpy, scipy, pandas, matplotlib (pytest for tests;
 fitdecode to read .fit files).
