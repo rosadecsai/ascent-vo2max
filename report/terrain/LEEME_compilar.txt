@@ -1,0 +1,13 @@
+Preprint (version 2): fuentes LaTeX
+===================================
+
+Para obtener el PDF, en esta carpeta:
+
+  pdflatex preprint_supp      (tres veces)
+  python mkrefs.py            (pasa al articulo los numeros de las secciones y tablas del suplemento)
+  pdflatex preprint_main      (tres veces)
+  python join_pdf.py preprint_main.pdf preprint_supp.pdf Terrain_VO2max_preprint_v2.pdf
+                              (une articulo y suplemento en un solo PDF; necesita pypdf: pip install pypdf)
+
+numbers.tex y tables/ no se editan a mano: los escribe terrain/s6_tables.py del repositorio a
+partir de los archivos de resultados. Las figuras 2 a 6 de figures/ las dibuja terrain/s5_figures.py.

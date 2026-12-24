@@ -1,0 +1,389 @@
+% Supplementary material of the preprint (version 2). Compile: pdflatex preprint_supp (three times).
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{courier}
+\usepackage{xcolor}
+\usepackage[section]{placeins}
+\linespread{1.08}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{tocloft}
+\setlength{\cftsecnumwidth}{2.6em}
+\setlength{\cftsubsecnumwidth}{3.3em}
+\cftsetpnumwidth{2.4em}
+\cftsetrmarg{3.2em}
+\usepackage[round,sort]{natbib}
+\usepackage[colorlinks=true,linkcolor={blue!45!black},citecolor={blue!45!black},urlcolor={blue!45!black}]{hyperref}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+% the destinations of this file get a prefix, so that its links stay its own when it is joined to the article in one PDF
+\renewcommand*{\HyperDestNameFilter}[1]{ESM-#1}
+\hypersetup{pdftitle={Supplementary material: Terrain dependence of heart-rate-based estimates of maximal oxygen uptake},pdfauthor={Jos\'e A. Garc\'ia, Rosa Rodriguez-S\'anchez and J. Fdez-Valdivia}}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thepage}{S\arabic{page}}
+\input{numbers}
+
+\newcommand{\VO}{\ensuremath{\dot V\mathrm{O}_2}}
+\newcommand{\VOmax}{\ensuremath{\dot V\mathrm{O}_{2\mathrm{max}}}}
+\newcommand{\unit}{ml\,kg$^{-1}$\,min$^{-1}$}
+\newcommand{\mkm}{m\,km$^{-1}$}
+\newcommand{\HRmax}{\ensuremath{\mathrm{HR}_{\mathrm{max}}}}
+\newcommand{\HRrest}{\ensuremath{\mathrm{HR}_{\mathrm{rest}}}}
+
+\title{\vspace{-1cm}\textbf{Supplementary material}\\[4pt]\large Terrain dependence of heart-rate-based estimates of maximal oxygen uptake:\\ a within-runner field test on public recordings, with checks against open laboratory data}
+\author{Jos\'e A. Garc\'ia, Rosa Rodriguez-S\'anchez and J. Fdez-Valdivia\\ \small Universidad de Granada, Spain}
+\date{\small Preprint, version 2 (December 2026)}
+
+\begin{document}
+\maketitle
+
+\noindent This document gives the definitions and the full tables behind the article. Sections~\ref{s:recon} to \ref{s:boot} define the reconstructions, the processing of the recordings and the statistics. Sections~\ref{s:selection} to \ref{s:robustdesign} give the complete field results, including the checks on how far they can be read (the placebo, the selection of windows and the altitude of the runs). Section~\ref{s:lab} gives the details of the laboratory checks and Section~\ref{s:trained} those of the estimators trained on the laboratory data. Sections~\ref{s:table} to \ref{s:code} describe the public table of runs, how this version relates to the earlier one, and how to reproduce every number. All values of maximal oxygen uptake (\VOmax) are in \unit; \emph{climbing} is the elevation gain of a run per kilometre (\mkm) and \emph{grade} the local slope.
+
+\tableofcontents
+
+% =========================================================================================
+\section{The four reconstructions}\label{s:recon}
+The production algorithms of sports watches are proprietary. Table~\ref{tab:documented} separates what is publicly documented from what we chose. Every numerical setting is our own, and the results say nothing about the settings or the behaviour of any manufacturer's algorithm.
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{The heart-rate--speed method: publicly documented elements and our implementation choices.}\label{tab:documented}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{7.3cm}>{\raggedright\arraybackslash}p{8.3cm}@{}}
+\toprule
+Publicly documented & Our implementation choices (not documented) \\
+\midrule
+The estimate uses the relation between heart rate and speed at several points of a run, keeping reliable segments only \citep{firstbeat2014} & 30-s windows after the first 3 min; a window is kept if the runner moves and runs throughout, HR $\ge 0.70\,\HRmax$ and below \HRmax, HR range $\le 8$ bpm, SD of speed $\le 15$\,\% of its mean, mean speed $\ge 1.8$ m\,s$^{-1}$, no recording gap \\
+An outdoor run of at least 10 min above 70\,\% of \HRmax{} is required \citep{garmin2025} & Value of a run: mean of the window estimates between their 10th and 90th percentiles; at least 20 valid windows (10 min) \\
+Extrapolation from submaximal heart rate to \HRmax{} (principle) \citep{firstbeat2014} & Eq.~(1) of the article: ACSM level-running equation \citep{acsm2021} and equality of the fractions of heart-rate reserve and oxygen-uptake reserve \citep{swain1997} \\
+A trail-running estimate exists since 2021; a third party describes it as using grade-adjusted pace \citep{the5krunner2021} & \emph{trail}: ratio of the cost of running at the mean grade of the window to the level cost \citep{minetti2002}, applied to the speed along the slope \\
+Heat and altitude corrections on recent models \citep{garmin2025} & Linear loss of 6.3\,\% of \VOmax{} per 1000 m above 300 m \citep{wehrlin2006}, in the trail, no-descent and HR-GAP reconstructions; no heat correction \\
+-- & \emph{no-descent}: as trail, discarding windows with a mean grade below $-3$\,\% \\
+-- & \emph{HR-GAP}: as trail, with a grade factor shaped like the heart-rate-calibrated one of Strava \citep{robb2017} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Window estimate.} For a valid window with mean horizontal speed $v$ and mean speed along the slope $s$ (both in m\,min$^{-1}$), mean grade $i$, mean altitude $z$ and mean heart rate HR, let $f=(\mathrm{HR}-\HRrest)/(\HRmax-\HRrest)$. The estimates are
+\begin{align}
+\text{classic:}\quad & \hat Y = 3.5 + \frac{0.2\,v}{f}, \\
+\text{trail, no-descent, HR-GAP:}\quad & \hat Y = \frac{1}{A(z)}\left[3.5 + \frac{0.2\,s\,g(i)}{f}\right],
+\end{align}
+with $A(z)=1-0.063\,\max(z-300,0)/1000$ (limited below at 0.5). For the trail and no-descent reconstructions $g(i)=C_r(i)/C_r(0)$, where $C_r(i)=155.4\,i^5-30.4\,i^4-43.3\,i^3+46.3\,i^2+19.5\,i+3.6$ J\,kg$^{-1}$\,m$^{-1}$ is the cost of running of \citet{minetti2002}, with $i$ limited to $\pm0.45$. For HR-GAP, $g(i)$ equals that ratio for $i\ge 0$; for $-0.18\le i<0$ it is $1-0.12\,[1-((i+0.09)/0.09)^2]$, which has a minimum of 0.88 at $i=-0.09$ and returns to 1 at $i=-0.18$; below that it is $1+(-0.18-i)$. This follows the shape that \citet{robb2017} describes for Strava's model, fitted to the heart rate of its users; the numbers are our reading of that description. For comparison, the metabolic ratio is \MinettiDownA{} at $i=-0.09$ and \MinettiDownB{} at $i=-0.18$.
+
+\paragraph{Running and walking.} The recordings have no cadence. Seconds slower than 1.9 m\,s$^{-1}$ on grades above 8\,\% are labelled as walking, and a window with any such second is discarded (the \emph{walking labels}). This label is a different setting from the floor of 1.8 m\,s$^{-1}$, which applies to the mean speed of a window on any grade. Both are our choices; the analysis without the walking labels is in the robustness tables.
+
+% =========================================================================================
+\section{Field data: source, processing and selection}\label{s:field}
+\paragraph{Source and what was not measured.} The FitRec dataset \citep{ni2019} contains workouts recorded by users of the Endomondo application between 2006 and 2016 with the devices those users owned (telephones and watches of unknown models), released by its authors for academic use and de-identified. For each workout it gives the sport, the sex stated by the user, and time series of heart rate, GPS position, altitude and time. It has no measured oxygen uptake, no cadence, no resting or maximal heart rate, no age, no body mass, no training history, no terrain label and no race flag. Every \VOmax{} value of the field test is therefore an estimate computed from heart rate and speed, and the field test compares estimates of the same runner with one another. It cannot measure accuracy.
+
+\paragraph{Processing of each run.} Each workout was resampled by the dataset's authors to 500 points, so the time between samples (the \emph{sample spacing}) is the duration divided by 500: 3 s for a 25-min run, 7 s for an hour, 22 s for three hours. For each run:
+\begin{enumerate}[leftmargin=*]
+\item \emph{Distance.} The distance between consecutive GPS positions is the great-circle distance; an increment that would imply more than 7 m\,s$^{-1}$ is capped at that speed. Cumulative distance $x$ is the running sum.
+\item \emph{Resampling.} Heart rate, distance and altitude are interpolated linearly to one value per second. A second is flagged as lying in a recording gap if the two original samples around it are more than 35 s apart; windows containing flagged seconds are not used.
+\item \emph{Speed.} Horizontal speed is the second-to-second change of $x$, averaged with a 15-s moving window. The runner is \emph{moving} above 0.5 m\,s$^{-1}$.
+\item \emph{Smoothed altitude.} $z_s$ is the recorded altitude $z$ averaged with a 31-s moving window.
+\item \emph{Grade.} $i(t)=[z_s(t+20)-z_s(t-20)]/[x(t+20)-x(t-20)]$, with $t$ in seconds, when the horizontal travel in the denominator exceeds 15 m; otherwise the smoothed vertical speed divided by the speed. The grade is limited to $\pm0.45$.
+\item \emph{Elevation gain and loss.} $G=\sum_t \max\{z_s(t+1)-z_s(t),0\}$ and $L=\sum_t \max\{z_s(t)-z_s(t+1),0\}$.
+\item \emph{Climbing.} $c=G/D$, with $D$ the total distance in km. A run that climbs 300 m in 10 km has $c=30$ \mkm.
+\item \emph{Imbalance.} $|G-L|/(G+L)$: 0 for a loop and 1 for a run that only climbs or only descends. Runs above 0.5 were excluded: they are point-to-point runs dominated by one long climb or descent, which have no flat equivalent, or traces whose altitude drifts.
+\item \emph{Roughness.} The SD, over the run, of the second-to-second change of $z-z_s$. Runs above 5 m were excluded (GPS altitude with jumps).
+\item \emph{Intensity.} The median heart rate while moving, as a fraction of the heart-rate reserve.
+\end{enumerate}
+
+\paragraph{Selection.} Table~\ref{tab:flow} gives the number of runs and runners after each criterion, and Table~\ref{tab:classes} describes the valid runs by climbing class. Runs with more climbing are longer and slower and have a larger sample spacing. Of the \FlowIruns{} valid runs, \QAllOrienteering{} are labelled ``orienteering'' by the application, which the dataset groups with running; the others are labelled ``run''.
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Selection of runs and runners. Each row of the upper part adds one criterion to those above it. The lower part gives the three nested sets used in the article and in this document.}\label{tab:flow}
+\input{tables/tab_s_flow}
+\end{table}
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{All valid runs by climbing class (\mkm). With an estimate: share of the runs for which the classic reconstruction gives a value (at least 10 min of valid windows). Duration, speed and sample spacing: medians over runs.}\label{tab:classes}
+\input{tables/tab_s_classes}
+\end{table}
+
+\paragraph{Repeated records.} The dataset stores some sessions more than once, under different record identifiers. Among all valid runs, \DupAllRepeats{} records (\DupAllPct\,\%) start while another record of the same runner is still running; in the original subset there are \DupDesRepeats{} (\DupDesPct\,\%). A ``run'' in the article is a record. The robustness tables give the analysis with one record per session, which changes nothing of note.
+
+\paragraph{Heart-rate anchors.} The dataset gives no maximal heart rate. For each runner we took the 99th percentile of heart rate in each of the runner's running workouts (all of them, not only the valid runs) and then the 95th percentile of these values, limited to 150--210 bpm so that a few workouts with sensor artefacts cannot set the anchor. \QAllHrCap{} of the \FlowIrunners{} runners are at the upper limit and \QAllHrFloor{} at the lower one; for the former the anchor is probably too high, which raises their estimates on every terrain. \HRrest{} is 55 bpm for every runner.
+
+% =========================================================================================
+\section{Statistics: details}\label{s:boot}
+\paragraph{Two-level bootstrap.} The interval of a terrain-associated difference is a percentile bootstrap \citep{efron1993}. What is resampled are the runners that have, in the analysis at hand, at least one run with climbing, an estimate and a flat comparator, together with those runs and all their flat runs with an estimate. One replicate is obtained as follows.
+\begin{enumerate}[leftmargin=*]
+\item \emph{Runners.} As many runners as there are in the analysis are drawn with replacement.
+\item \emph{Runs.} For each runner drawn, its flat runs are drawn with replacement (as many as it has), and so are, separately, its runs with climbing. A run drawn $k$ times has weight $k$.
+\item \emph{Comparators.} The comparators of a run are fixed by the original data: the flat runs of the same runner that started within $\pm$30 days of it. In the replicate, the comparator value of a run is the mean of the estimates of those flat runs with the weights of step 2. A flat run that is the comparator of several runs has the same weight in all of them, so the dependence created by shared comparators is carried into every replicate. If all the comparators of a run have weight 0, the run is left out of that replicate.
+\item \emph{Statistic.} The differences are averaged per runner and climbing class with the weights of the runs, and the statistic is the 10\,\% trimmed mean over the runners drawn. A runner drawn several times enters several times, with the same draw of its runs. A class with fewer than five runners in a replicate gives no value for that replicate.
+\end{enumerate}
+The 95\,\% interval runs from the 2.5th to the 97.5th percentile of 2000 replicates with fixed seeds. When two reconstructions are compared on the same runs, the same weights are used for both. Resampling the runs as well as the runners gives wider intervals than resampling the runners only, and in the smallest classes the replicates are not centred exactly on the statistic, because a resampled runner with a single run in a class can lose it; this is why the intervals of those classes are asymmetric. For comparison, resampling the runners only gives, for the classic reconstruction in all valid runs, intervals of \RbAllClaCciabs{} \unit{} (25--40 \mkm) and \RbAllClaDciabs{} (40 \mkm{} or more) for the size of the difference, against \GAllClaCciabs{} and \GAllClaDciabs{} with the two-level scheme; for HR-GAP, \RbAllHrgCci{} and \RbAllHrgDci{} against \GAllHrgCci{} and \GAllHrgDci. The article reports the wider ones.
+
+\paragraph{Runner-level bootstrap.} The analyses that start from one value per runner (the control between flat runs, the thinning experiment, the reference by long-term trend and the grade groups) resample those runner values with replacement, 2000 times.
+
+\paragraph{Multiplicity.} The article reports many intervals and none is adjusted for multiplicity. They show the size and the precision of each difference; the conclusions rest on the pattern across classes, sets and checks and not on whether a single interval excludes zero.
+
+\paragraph{Within-runner slope.} For every runner with at least 12 runs with an estimate and an SD of climbing of at least 3 \mkm, the estimate is regressed by least squares on climbing, date and duration (the last two centred). A second regression adds the intensity of the run. The slopes have heavy tails, so Table~\ref{tab:slopes} gives their median next to their mean.
+
+\paragraph{Spread between runners.} For a climbing class, let $m_u$ be the mean difference of runner $u$ over $n_u$ runs and $s_u^2$ the variance of those runs. The sampling variance of $m_u$ is $s_u^2/n_u$; for a runner with one run, the pooled within-runner variance of the class is used instead of $s_u^2$. The variance of the true runner means is estimated as $\tau^2=\max\{\mathrm{Var}(m_u)-\overline{s_u^2/n_u},\,0\}$: an unweighted method-of-moments estimate in the spirit of a random-effects model \citep{dersimonian1986}, without the weights of that reference. The ``95\,\% range of runners'' of Table~\ref{tab:runner} is the mean of the $m_u$ $\pm1.96\,\tau$: where the true mean difference of a new runner of this kind would be expected to lie. A runner's ``own interval'' is the $t$ interval of $m_u$, computed for runners with at least five runs in the class.
+
+% =========================================================================================
+\section{Selection: who and what enters the comparison}\label{s:selection}
+Two filters stand between the valid runs and the comparison. A run needs an estimate, and a run with climbing needs a flat run of the same runner within $\pm$30 days.
+
+\emph{Estimate.} The classic reconstruction gives an estimate for \CovAllFlat\,\% of the flat runs and for \CovAllA, \CovAllB, \CovAllC{} and \CovAllD\,\% of the runs in the four climbing classes (Table~\ref{tab:classes}). A run has no estimate when it has fewer than 10 min of windows at a steady running speed with a heart rate of at least 70\,\% of \HRmax; such runs are slow, short or easy. Among the runs with climbing, those without an estimate had a median heart rate at \CeAllIntwithoutpct\,\% of the reserve, against \CeAllIntwithpct\,\% for those with one, a median speed of \CeAllSpeedwithout{} against \CeAllSpeedwith{} m\,s$^{-1}$, and a median duration of \CeAllDurwithout{} against \CeAllDurwith{} min.
+
+\emph{Comparator.} Table~\ref{tab:cmpruns} compares the runs with climbing that have a flat comparator with those that have none. Taken together, the runs without a comparator climb more, because a runner who is in the hills for weeks has no flat run near. Within a climbing class the two groups have a similar intensity; the runs with a comparator are longer, markedly so in the highest class, where they are also slower. Section~\ref{s:detrended} shows that the runs without a comparator do not have a smaller deficit than the others.
+
+\emph{Runners.} Table~\ref{tab:cmprunners} compares the runners who enter the comparison with those who do not, and the runners of the original subset with the rest. The runners outside the comparison have few valid runs and are slower. The runners of the original subset have more runs, a larger share of hilly runs and a higher flat estimate than the other runners.
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Runs with climbing and an estimate (classic reconstruction, all valid runs): those with a flat comparator within $\pm$30 days against those without. The first column gives the class and, in parentheses, the number of runs with and without a comparator. Cells: median [quartiles] over runs. SMD: standardised mean difference (with minus without, divided by the pooled SD).}\label{tab:cmpruns}
+\input{tables/tab_s_compare_runs}
+\end{table}
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Runners in and out of the comparison of all valid runs (left), and runners in and out of the original subset (right). Cells: median [quartiles] over runners. Classic estimate on flat runs: mean estimate of the runner's flat runs, an uncalibrated value that depends on the assumed heart-rate anchors. SMD: standardised mean difference (yes minus no).}\label{tab:cmprunners}
+\resizebox{\linewidth}{!}{\input{tables/tab_s_compare_runners}}
+\end{table}
+
+% =========================================================================================
+\section{Terrain-associated difference in every set of runs}\label{s:sets}
+Table~\ref{tab:setsall} gives the difference for the four reconstructions in the three sets of the article and in a fourth one: every valid run of the runners of the original subset, without the limits of 30, 60 and 20 runs. Table~\ref{tab:slopes} gives the within-runner slopes, Table~\ref{tab:paired} the paired comparisons between reconstructions, and Table~\ref{tab:sex} the results by sex.
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Terrain-associated difference by climbing class (\mkm) in four sets of runs. Cells: 10\,\% trimmed mean over runners [95\,\% bootstrap interval], in \unit; below each row, the number of runners and, in parentheses, of runs.}\label{tab:setsall}
+\input{tables/tab_s_sets_all}
+\end{table}
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Within-runner slope of the estimate on climbing, in \unit{} per 10 \mkm: mean over runners [95\,\% $t$ interval] and median. The regression of each runner includes date and duration; the last slope also includes the intensity of the run (median heart rate as a fraction of the reserve).}\label{tab:slopes}
+\input{tables/tab_s_slopes}
+\end{table}
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Paired comparisons between reconstructions on the same runs and comparators, by climbing class (\mkm): 10\,\% trimmed mean over runners of the difference between the terrain-associated differences of the two reconstructions [95\,\% bootstrap interval], in \unit, and share of the runners in whom it is negative.}\label{tab:paired}
+\resizebox{\linewidth}{!}{\input{tables/tab_s_paired}}
+\end{table}
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Terrain-associated difference by sex (all valid runs; sex as stated in the user's profile). Cells as in Table~\ref{tab:setsall}.}\label{tab:sex}
+\input{tables/tab_s_sex}
+\end{table}
+
+% =========================================================================================
+\section{Runner by runner}\label{s:runner}
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Runner-level terrain-associated differences in the three sets of runs, by climbing class (\mkm), in \unit. Median [quartiles] and share below zero: distribution of the runner means. $\tau$: SD of the runners' true mean differences. Within-runner SD: pooled SD of the differences of single runs around their runner's mean. 95\,\% range of runners: mean $\pm1.96\,\tau$. Own interval below zero: share of the runners with at least five runs in the class whose own 95\,\% interval lies below zero, and number of such runners.}\label{tab:runner}
+\resizebox{\linewidth}{!}{\input{tables/tab_s_runner}}
+\end{table}
+
+Many runner means rest on few runs. In all valid runs, \TAllClaAanyonepct, \TAllClaBanyonepct, \TAllClaCanyonepct{} and \TAllClaDanyonepct\,\% of the runner means of the four classes come from a single run, and the difference of a single run varies around its runner's mean with an SD of about \IAllClaCsdw{} \unit. Table~\ref{tab:spread} therefore gives the spread between runners in three ways: for all runners, for the runners with at least five runs in the class, and for a placebo.
+
+\emph{Placebo.} For every runner and class, as many of the runner's flat runs as the runner has runs of that class in the comparison were drawn at random and compared with the runner's other flat runs within $\pm$30 days, exactly as the runs with climbing are. The draw was repeated \PlDraws{} times and the statistics averaged. The mean difference of the placebo is zero by construction (within \PlMaxAbs{} \unit{} in every class), so it is not a test of the mean. What it shows is the spread that the procedure produces when the terrain is the same: the share of runners beyond $\pm$3.5 \unit{} and the value of $\tau$ that noise alone gives with these numbers of runs. In the lowest class the placebo $\tau$ is not small (\PlClaAtau), which says that there a few runners with very variable estimates carry much of the apparent spread; in the three upper classes it is below 1.
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Spread between runners of the terrain-associated difference (all valid runs), by climbing class (\mkm), in \unit. All runners: number of runners and, in parentheses, share whose mean rests on a single run; $\tau$; share of runners below $-3.5$ / above $+3.5$. Runners with at least five runs in the class: number, $\tau$ and the standard error of a runner's mean. Placebo: flat runs in the place of the runs with climbing (mean of \PlDraws{} draws).}\label{tab:spread}
+\resizebox{\linewidth}{!}{\input{tables/tab_s_spread}}
+\end{table}
+
+% =========================================================================================
+\section{Runs without a flat run close in time}\label{s:detrended}
+The comparison of the article needs a flat run within $\pm$30 days. To see whether the runs that have none behave differently, every run with climbing was compared with a reference that needs no comparator close in time: the linear trend, over time, of all the flat runs of the runner with an estimate (runners with at least five; the trend is not extrapolated beyond the dates of the flat runs). Table~\ref{tab:detrended} gives the result for the runs with and without a comparator. The reference covers \DetUnpairedCovered{} of the \NAllUnpaired{} runs without a comparator (the others belong to runners with fewer than five flat runs). In the two upper classes the two groups show the same deficit with the classic reconstruction and are near zero with HR-GAP. In the two lower classes the runs without a comparator show a larger deficit with every reconstruction. A trend over months is a poorer reference than runs of the same weeks, and a run far from any flat run may belong to a period of different fitness, so that larger deficit cannot be attributed to terrain.
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Estimate of a run with climbing minus the long-term trend of the runner's flat runs, for the runs with and without a flat comparator within $\pm$30 days, by climbing class (\mkm). Cells: 10\,\% trimmed mean over runners [95\,\% runner-level bootstrap interval], in \unit; below, runners (runs).}\label{tab:detrended}
+\resizebox{\linewidth}{!}{\input{tables/tab_s_detrended}}
+\end{table}
+
+% =========================================================================================
+\section{Where in the run the difference arises}\label{s:grade}
+The valid windows of a run were grouped by their mean grade. Table~\ref{tab:grade} gives, for each group, the estimate computed from its windows minus the run-level estimates of the runner's flat comparators, with all the windows of the group and with those preceded by at least 60 s in the same group. A run contributes to a group if it has at least four such windows.
+
+Three things limit what this table can show. Heart rate follows a change of demand with a delay, so a window at the start of a climb still carries the heart rate of what came before; the condition of 60 s reduces this and makes the uphill deficit of the classic reconstruction larger and the uphill excess of the other two smaller. The grade of a 30-s window is noisy in these recordings, and windows that reach the extreme groups by error are compared as if they were steep. And the value of a run is not the mean of the groups: it is a trimmed mean over all the windows, in which the long level and gentle stretches weigh most.
+
+\paragraph{What the validity rules remove.} A window is valid if heart rate and speed are steady, heart rate is at least 70\,\% of \HRmax, the mean speed is at least 1.8 m\,s$^{-1}$ and no second carries a walking label. Heart rate and speed are also the two variables whose ratio is the estimate, so rules that remove different windows on different grades could shape Table~\ref{tab:grade}. Table~\ref{tab:windows} gives, for each grade group, the share of the windows that each rule removes (a window can fail several). In runs climbing 25 \mkm{} or more the rules keep \WnHiLvvalid\,\% of the level windows, \WnHiSdvalid\,\% of the windows on steep descents and \WnHiSuvalid\,\% of those on steep climbs. On steep descents \WnHiSdlowhr\,\% of the windows are below the heart-rate threshold; on steep climbs \WnHiSuslow\,\% are too slow and \WnHiSuwalk\,\% carry a walking label. The steep climbing windows that remain are fast uphill running (\WnHiSuspeedvalid{} m\,s$^{-1}$ on average, against \WnHiSuspeedall{} for all the windows of that group).
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Windows of the valid runs by climbing of the run and grade of the window: number, share that is valid, share removed by each rule (a window can fail several) and mean heart rate of the valid windows. Not steady: heart-rate range above 8 bpm, SD of speed above 15\,\% of its mean, a stop or a recording gap.}\label{tab:windows}
+\resizebox{\linewidth}{!}{\input{tables/tab_s_windows}}
+\end{table}
+
+\paragraph{Other settings.} Table~\ref{tab:gradevar} repeats the analysis of runs climbing 25 \mkm{} or more with a heart-rate threshold of 60 and of 80\,\% of \HRmax{} (applied to the windows of every run, flat comparators included), with stays of 120 and 180 s in the grade group, and for the thirds of the runs with climbing whose altitude traces are smoothest (roughness up to \RoughQa{} m) and roughest (above \RoughQb{} m). The deficit of the classic reconstruction on climbs and that of the trail reconstruction on descents are present in every setting. The excess of the two grade-adjusted reconstructions on steep climbs shrinks with longer stays and is larger in the roughest traces, which suggests that part of it comes from a heart rate that has not yet risen and from errors in the grade.
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{The grade-group analysis under other settings, in runs climbing 25 \mkm{} or more (all valid runs): estimate from the windows of a grade group minus the run-level estimates of the runner's flat comparators, by grade of the window (\%). Cells: 10\,\% trimmed mean over runners [95\,\% runner-level bootstrap interval], in \unit; below, number of runners.}\label{tab:gradevar}
+\resizebox{\linewidth}{!}{\input{tables/tab_s_gradevar}}
+\end{table}
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Estimate from the valid windows of one grade group of a run, minus the run-level estimates of the same runner's flat runs within $\pm$30 days (all valid runs), by grade of the window (\%). Cells: 10\,\% trimmed mean over runners [95\,\% runner-level bootstrap interval], in \unit; below, runners (runs).}\label{tab:grade}
+\resizebox{\linewidth}{!}{\input{tables/tab_s_grade}}
+\end{table}
+
+% =========================================================================================
+\section{Lowest step, thinning and altitude}\label{s:controls}
+\paragraph{The lowest step of the gradient.} If the estimate depends on climbing, the dependence should already show inside the flat class. Flat runs climbing 4--8 \mkm{} (mean \FlAllClactar) were compared with the same runner's flat runs climbing less than 4 \mkm{} (mean \FlAllClaccomp) within $\pm$30 days (\FlAllClan{} runners, \FlAllClar{} runs). The difference was \FlAllCla{} \unit{} (\FlAllClaci) with the classic reconstruction, \FlAllTra{} (\FlAllTraci) with trail, \FlAllNod{} (\FlAllNodci) with no-descent and \FlAllHrg{} (\FlAllHrgci) with HR-GAP: small, and in the direction of the gradient of each reconstruction. Comparing each flat run with all the other flat runs of the runner, its own kind included, gives zero by construction and is not reported as a control.
+
+\paragraph{Thinning experiment.} Long runs are sampled coarsely, and runs with more climbing are longer. To see whether coarse sampling by itself lowers the estimate of a hilly run, the \DecRuns{} valid runs sampled every 5 s or less (\DecRunners{} runners; these are runs of up to \DecDurMax{} min) were processed again keeping every second and every third of the 500 points, which gives median spacings of \DecSpacingB{} and \DecSpacingC{} s instead of \DecSpacingA, and the terrain-associated difference was recomputed among these runs. Table~\ref{tab:decimation} gives the result. In the three lower classes no difference changes by more than \DecMaxChange{} \unit. The highest class has only \DecTopRunners{} runners and \DecTopRuns{} runs of this kind; there thinning lowers the difference a little more. Coarse sampling also shortens a winding path, which lowers the measured speed and with it the estimate; the experiment includes this effect, but only in runs of up to \DecDurMax{} min.
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Thinning experiment on the runs sampled every 5 s or less: terrain-associated difference with the recorded points, with every second point and with every third point, by climbing class (\mkm). Trimmed means over runners, in \unit; change: thinned minus as recorded [95\,\% runner-level bootstrap interval].}\label{tab:decimation}
+\resizebox{\linewidth}{!}{\input{tables/tab_s_decimation}}
+\end{table}
+
+\paragraph{Altitude.} \VOmax{} itself falls with altitude, so a lower estimate in runs at altitude would not be an error. Table~\ref{tab:altitude} gives the altitude of the runs by climbing class. Most runs took place near sea level; runs climbing 40 \mkm{} or more were a median of \AltDdiff{} m higher than their flat comparators, and \AltDhigh\,\% of them were above 1000 m. Three of the reconstructions correct for altitude and the classic one does not. With the correction swapped, the classic differences in the two upper classes are \GxClaAltC{} (\GxClaAltCci) and \GxClaAltD{} (\GxClaAltDci) \unit, and those of HR-GAP without the correction \GxHrgNoaltC{} (\GxHrgNoaltCci) and \GxHrgNoaltD{} (\GxHrgNoaltDci): altitude accounts for about half a unit in the highest class.
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Altitude of the valid runs by climbing class (mean altitude of each run), and altitude of the runs in the comparison minus the mean altitude of their flat comparators.}\label{tab:altitude}
+\resizebox{\linewidth}{!}{\input{tables/tab_s_altitude}}
+\end{table}
+
+% =========================================================================================
+\section{Robustness in the original subset}\label{s:robustdesign}
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Robustness of the terrain-associated difference in the original subset, for the classic and the HR-GAP reconstructions in the two upper climbing classes (\mkm). Cells and rows as in Table~4 of the article, without the row on altitude.}\label{tab:robustdesign}
+\resizebox{\linewidth}{!}{\input{tables/tab_s_robust_design}}
+\end{table}
+
+% =========================================================================================
+\section{Laboratory checks: details}\label{s:lab}
+\subsection{Level ground, steady stages}
+\emph{Data.} \citet{donne2024} give, for each graded test, the speed, the mean heart rate and the mean \VO{} of the last minute of every 3-min stage, and the \VOmax{} and maximal heart rate of the test (we took the larger of the reported value and the highest stage value). Of the \DubTestsAll{} running tests, \DubExcluded{} were not used (fewer than three stages, no \VOmax{} or maximal heart rate, or fewer than two valid stages). The \DubTests{} tests used are of \DubAthletes{} athletes (identified by date of birth and sex; up to \DubTestsMax{} tests each): \DubMen{} tests of men and \DubWomen{} of women, median age \DubAgeMed{} years (quartiles \DubAgeQa--\DubAgeQb), \VOmax{} between \DubVoMin{} and \DubVoMax{} \unit.
+
+\emph{Quantities.} A stage is valid if its heart rate is at least 70\,\% of the maximal heart rate and below it; the valid stages cover speeds of \DubSpeedMin{} to \DubSpeedMax{} km\,h$^{-1}$, with a median of \DubStagesMed{} per test. For each valid stage, with speed $v$ (m\,min$^{-1}$), the classic estimate is $\hat Y=3.5+0.2\,v/f$, the measured net cost of running is $c^{*}=(\VO-3.5)/v$, the cost factor is $E=0.2/c^{*}$ and the reserve factor is $K=r/f$, with $r=(\VO-3.5)/(\VOmax-3.5)$. The value of a test is the mean over its valid stages (for $E$ and $K$, the mean of the logarithms). The \emph{speed at} \VOmax{} is $(\VOmax-3.5)/c^{*}$ with the mean $c^{*}$ of the test: the speed whose steady oxygen uptake would equal \VOmax{} with that runner's own cost. By Eq.~(2) of the article, the estimate equals this speed, in oxygen units, times $K$; its high correlation with the estimate is therefore a restatement of the small spread of $K$ between athletes, and the two quantities share the errors of the stage speeds and of the gas analysis. The peak speed reached in the test correlates \DubFaAllrvpeak{} with the estimate; it is not an independent check either, because the maximal heart rate comes from the same test and the last valid stages are close to the peak. With the first valid stage alone, the estimate correlates \DubAgAllFirstr{} with \VOmax{} and its error has an SD of \DubAgAllFirstsd{} \unit{} (Table~\ref{tab:labagree}). The factors also move with intensity: in the stages at 70--80, 80--90 and 90--100\,\% of the maximal heart rate, the mean $E$ was \DubBandAE, \DubBandBE{} and \DubBandCE{} and the mean $K$ \DubBandAK, \DubBandBK{} and \DubBandCK.
+
+\emph{What if.} With $N=\VOmax-3.5$, the error of the estimate is $N(EK-1)$. ``Cost known'' sets $E=1$ and gives the error $N(K-1)$; ``reserve relation exact'' sets $K=1$ and gives $N(E-1)$. The SDs of these two quantities across tests are the values quoted in the article.
+
+\emph{Reserve relation.} Within the valid stages, the fraction of oxygen-uptake reserve was on average \DubPointsDiff{} percentage points below the fraction of heart-rate reserve (SD \DubPointsSd). The factor $K$ had a median of \DubKmed{} (quartiles \DubKqa--\DubKqb) and was within $\pm$5\,\% of 1 in \DubKwithinFive\,\% of the tests and within $\pm$10\,\% in \DubKwithinTen\,\%. $E$ had a median of \DubEmed{} (\DubEqa--\DubEqb) and was within $\pm$10\,\% of 1 in \DubEwithinTen\,\% of the tests. With the heart rate measured before the test in place of the 55 bpm, the bias of the estimate rose to \DubAgAllRpbias{} \unit{} (Table~\ref{tab:labagree}): a pre-test heart rate is higher than a true resting one, and the result shows how much the estimate depends on this anchor.
+
+\subsection{Level ground, ramp}
+\emph{Data.} \citet{mongin2021data} give breath-by-breath \VO{} and heart rate and the treadmill speed of \MalTestsAll{} maximal tests \citep{mongin2021}. After a warm-up at 5 km\,h$^{-1}$ the speed rises, in small steps or continuously, to exhaustion; in the tests used here it rises by a median of \MalRamp{} km\,h$^{-1}$ per minute, for a median of \MalDuration{} min. We used the tests of adults: \MalExYoung{} tests of people younger than 18 were left out, \MalExGas{} had no gas exchange or heart rate, \MalExWindows{} had fewer than six valid windows and \MalExOther{} had no usable running phase. The \MalTests{} tests used are of \MalAthletes{} people (\MalMen{} tests of men and \MalWomen{} of women; median age \MalAgeMed{} years, quartiles \MalAgeQa--\MalAgeQb).
+
+\emph{Quantities.} The signals were interpolated to one value per second. \VOmax{} is the highest 30-s moving mean of \VO{} and the maximal heart rate the highest 10-s moving mean of heart rate, both taken from the start of the ramp to 15 s after its end. Windows of 30 s were formed and judged as in the field (speed of at least 1.8 m\,s$^{-1}$, heart rate from 70\,\% of the maximum to below it, heart-rate range of at most 8 bpm, SD of speed of at most 15\,\% of its mean), with the added condition of a \VO{} of at least 8.5 \unit; the value of a test is the mean of the window estimates between their 10th and 90th percentiles. A ramp is not a steady state: heart rate and \VO{} lag the speed, which makes the estimate too high and inflates the apparent cost factor. The estimate was therefore also computed with the speed of 60 s earlier. The peak respiratory exchange ratio was at least 1.10 in \MalRerShare\,\% of the tests; restricting the analysis to them changes little (Table~\ref{tab:labagree}).
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Agreement of the classic estimate with the measured \VOmax{} on a level treadmill, by subgroup and setting. Mean difference (estimate minus measured) with a 95\,\% bootstrap interval over athletes, SD of the differences, 95\,\% limits of agreement (all in \unit) and correlation. Unless stated, \HRrest{} is 55 bpm and \HRmax{} the maximal heart rate of the test.}\label{tab:labagree}
+\input{tables/tab_s_lab_agreement}
+\end{table}
+
+\subsection{Uphill}
+\emph{Data.} \citet{brill2020} give the speed, the incline, the gait and the heart rate and \VO{} of the last 2 min of \BkTrials{} trials of \BkSubjects{} male trail runners \citep{brill2021}: walking and running for 5 min at about three speeds on each of four inclines (0, 5, 10 and 15 degrees; speeds of \BkSpeedLoZ--\BkSpeedHiZ, \BkSpeedLoA--\BkSpeedHiA, \BkSpeedLoB--\BkSpeedHiB{} and \BkSpeedLoC--\BkSpeedHiC{} m\,s$^{-1}$ along the belt). In the running trials, \VO{} averaged \BkVoZ, \BkVoA, \BkVoB{} and \BkVoC{} \unit{} and heart rate \BkHrZ, \BkHrA, \BkHrB{} and \BkHrC{} bpm on the four inclines.
+
+\emph{Cost part.} For each trial, the modelled net cost is that of a reconstruction (classic: 0.2 ml\,kg$^{-1}$\,m$^{-1}$ on the horizontal speed; trail and HR-GAP: the same times the grade factor $g(i)$, on the belt speed; the horizontal speed is the belt speed times the cosine of the incline) and $E$ is its ratio to the measured net cost. Table~\ref{tab:uphill} gives, per incline, the mean over runners of $E$ on the incline relative to the same runner's $E$ on the level, as a percentage. By Eq.~(3) of the article this is the change that the cost model alone would produce in the estimate. The table adds the running equation of the ACSM with its own grade term \citep{acsm2021}, and the walking trials with the walking cost of \citet{minetti2002}.
+
+\emph{Reserve part.} For two trials of the same runner, the ratio of the reserve factors $K$ equals the ratio of $(\VO-3.5)/(\mathrm{HR}-\HRrest)$, the oxygen uptake above rest per beat above \HRrest; \VOmax{} and \HRmax{} cancel. Table~\ref{tab:uphill} gives this ratio on each incline relative to the level, for three values of \HRrest. It depends strongly on that value because the level trials, at a mean heart rate of \BkHrZ{} bpm, lie below the range that the estimator uses, where the fraction of the reserve is small and sensitive to the anchor. A comparison that needs no anchor is a line of heart rate on \VO{} per runner, fitted to all its running trials: its residuals by incline are within about 2 bpm of zero (\BkResidZ, \BkResidA, \BkResidB{} and \BkResidC{} bpm on the four inclines). The same line with a term for the incline gives \BkPerDegRun{} bpm per degree (\BkPerDegRunci). Incline and intensity rise together in these trials, so the two descriptions cannot be told apart, and an effect of incline on the relation between heart rate and oxygen uptake can be neither shown nor excluded.
+
+\emph{Walking and running.} At the same speed and incline, the measured net cost of walking differed from that of running by \BkWrA\,\% (\BkWrAci) at 5 degrees, \BkWrB\,\% (\BkWrBci) at 10 and \BkWrC\,\% (\BkWrCci) at 15, where the walking model of \citet{minetti2002} would predict walking to be \BkWrAmodel, \BkWrBmodel{} and \BkWrCmodel\,\% cheaper; heart rate was \BkWrAhr, \BkWrBhr{} and \BkWrChr{} bpm higher when walking. At these speeds, near the transition between the gaits, treating a walked window as a run makes little difference to the cost, which supports the analysis without the walking labels.
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Uphill check in ten trail runners \citep{brill2020}: cost part and reserve part of the estimate on each incline relative to the same runner on the level, in per cent (mean over runners [95\,\% $t$ interval]). Cost part: modelled net cost over measured net cost. Reserve part: oxygen uptake above rest per beat of heart rate above \HRrest{} (the maximal values cancel in the ratio between two trials of a runner).}\label{tab:uphill}
+\input{tables/tab_s_uphill}
+\end{table}
+
+% =========================================================================================
+\section{Estimators trained on the laboratory data: details}\label{s:trained}
+\emph{Purpose.} The classic estimate fixes two things for every runner: the oxygen cost of running and the equality of the two reserve fractions. This section asks what a flexible model achieves when it is bound by neither and has the inputs of a watch, and what further information it needs to do better. The models are a yardstick, not a proposal: they were trained and tested in the laboratory, with a measured maximal heart rate.
+
+\emph{Tests and inputs.} The tests are those of Section~\ref{s:lab}: \DubTests{} steady-stage tests of \DubAthletes{} athletes and \MalTests{} ramp tests of \MalAthletes{} people. The inputs called ``heart rate and speed'' are, for each test: the classic estimate of the test and of its first and its last valid stage (or window); the maximal heart rate; the least-squares line of heart rate on speed over the valid stages, described by its slope and by the speeds at which it reaches 80\,\% of \HRmax{} and \HRmax{} (a line that rises by less than 1 bpm per km\,h$^{-1}$ is treated as missing); the lowest and the highest heart rate of the valid stages, as percentages of \HRmax; and the number of valid stages. For the ramp tests the set also holds the estimate computed with the speed of 60 s earlier and the rate of the ramp. ``Sex, age and body size'' are sex, age and body mass, with height in the ramp tests, whose dataset gives it. The remaining inputs are the heart rate measured before the test (steady-stage tests only), the highest speed reached in the test, and the measured net cost of running (the mean $c^{*}$ of the valid stages). A missing value is replaced by the median of the training tests.
+
+\emph{Regression methods.} Four methods of different kinds were used, all from scikit-learn: ridge regression, with the penalty chosen by internal cross-validation among 13 values from $10^{-3}$ to $10^{3}$; a random forest of 300 trees, with at least three tests per leaf and half of the inputs tried at each split; gradient boosting on histograms, with 300 trees of depth 3, a learning rate of 0.05, at least ten tests per leaf and an $L_2$ penalty of 1; and support-vector regression with a radial kernel and $\varepsilon=0.5$, whose $C$ (3, 10, 30 or 100) and kernel width (0.1, 0.3 or 1 divided by the number of inputs) are chosen by a three-fold cross-validation by athlete inside the training tests. The inputs are standardised for the ridge and the support-vector methods. The estimate reported in the article is the mean of the four predictions. No setting was tuned on the tests being predicted.
+
+\emph{Validation.} The athletes, not the tests, are dealt at random into five folds. Each fold is predicted by models trained on the other four, and the whole procedure is repeated ten times with different partitions. For each repeat we take the SD of the error (prediction minus measured \VOmax) over all the tests, and we report the mean of the ten values. The intervals are percentiles of 1000 resamples of athletes of these out-of-sample errors; the models are not fitted again in the resamples. The \emph{gain} over the classic estimate is the SD of its error minus that of the trained estimator in the same tests, with an interval obtained in the same way.
+
+\emph{Results by input.} Table~\ref{tab:trained} gives the complete results. Recalibrating the classic estimate (models given that estimate alone) gains \CeDubRecgain{} and \CeMalRecgain{} \unit: little of its error is a matter of offset or scale. Sex, age and body size alone give an SD of \CeDubDemosd{} and \CeMalDemosd; in the ramp tests that is already below the classic estimate, whose error the ramp inflates. Heart rate and speed alone give \CeDubHrssd{} and \CeMalHrssd, and the two sets together \CeDubFullsd{} and \CeMalFullsd. The heart rate before the test and the peak speed leave these values unchanged to the first decimal. With the measured cost the SD falls to \CeDubCostsd{} and \CeMalCostsd, and the correlation with the measured \VOmax{} rises from \CeDubFullr{} and \CeMalFullr{} to \CeDubCostr{} and \CeMalCostr. Given heart rate, speed, sex, age and body size, the four methods differ by about 0.3 of a unit at most and none does better than their mean (Table~\ref{tab:trainedmodels}), which is why we read the limit as one of the inputs and not of a method.
+
+\emph{Submaximal stages.} An ordinary run seldom reaches the last stages of a test. Keeping only the stages at or below 85\,\% of \HRmax{} (at least two stages in the steady-stage tests and six windows in the ramp tests) leaves \CeDubSubTests{} tests of \CeDubSubAthletes{} athletes and \CeMalSubTests{} tests of \CeMalSubAthletes. In them the classic estimate has an SD of \CeDubSubClasd{} and \CeMalSubClasd, and the trained estimators one of \CeDubSubFullsd{} and \CeMalSubFullsd{} (lower part of Table~\ref{tab:trained}).
+
+\emph{Number of athletes.} Table~\ref{tab:trainedcurve} repeats the validation with only part of the training athletes. The error falls quickly up to some 80 athletes and slowly afterwards: between the last two steps the SD moves from \CeDubCurvePrevSd{} to \CeDubCurveAllSd{} (\CeDubCurvePrevN{} to \CeDubCurveAllN{} athletes) and from \CeMalCurvePrevSd{} to \CeMalCurveAllSd{} (\CeMalCurvePrevN{} to \CeMalCurveAllN). The values with all the athletes can differ in the second decimal from those of Table~\ref{tab:trained}, because this table averages five repeats instead of ten.
+
+\emph{From one laboratory to the other.} Models were trained on all the tests of one dataset and applied to the other, with the inputs that both have (no height, and neither of the two inputs specific to the ramp). Table~\ref{tab:trainedtransfer} shows that the precision largely survives the move: the SD of the error is \CeTrMalDubsd{} in the steady-stage tests and \CeTrDubMalsd{} in the ramp tests, still \CeTrMalDubgain{} and \CeTrDubMalgain{} \unit{} below the classic estimate. The level does not: the mean errors are \CeTrMalDubbias{} and \CeTrDubMalbias{} \unit. A model trained on athletes whose mean \VOmax{} is \DubVoMean{} reads too high in a sample whose mean is \MalVoMean, and the reverse; the protocols differ as well. A trained estimator carries the population and the protocol on which it was trained, which is one more reason not to read these models as a product.
+
+\emph{Athletes tested more than once.} \CeDubIccTests{} of the steady-stage tests belong to \CeDubIccAthletes{} athletes with two or more tests, and \CeMalIccTests{} of the ramp tests to \CeMalIccAthletes{} people. Among them, the one-way intraclass correlation of the error of the classic estimate is \CeDubIcc{} and \CeMalIcc: most of that error stays with the athlete from one test to the next, as an error that comes from running economy would. This is also why all the tests of an athlete are kept in the same fold. With tests of one athlete on both sides, a model could learn the athlete instead of the relation.
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{SD of the error of estimates of \VOmax{} on a level treadmill, by the information given to the estimator, in \unit{} [95\,\% interval from 1000 resamples of athletes], with the correlation between the estimate and the measured \VOmax{} ($r$) and the gain over the classic estimate (SD of its error minus that of the estimator in the same tests; positive when the estimator is more precise). Trained estimators: mean of the four regression methods, each test predicted by models trained on other athletes (five folds by athlete, ten repeats). Each indented row adds one input to those of the row `Heart rate, speed, sex, age and body size'. Only one dataset gives the heart rate before the test.}\label{tab:trained}
+\resizebox{\linewidth}{!}{\input{tables/tab_s_trained}}
+\end{table}
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{SD of the error (\unit) of each regression method and of the mean of the four, by the information given. Validation as in Table~\ref{tab:trained}.}\label{tab:trainedmodels}
+\input{tables/tab_s_trained_models}
+\end{table}
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{SD of the error (\unit) against the number of athletes used for training, with heart rate, speed, sex, age and body size as inputs (five folds by athlete, five repeats). The last row of each dataset uses all the training athletes of a fold.}\label{tab:trainedcurve}
+\input{tables/tab_s_trained_curve}
+\end{table}
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Estimators trained on all the tests of one dataset and applied to the other (mean of the four methods; inputs that both datasets have), next to the classic estimate in the same tests. Mean error: estimate minus measured \VOmax, in \unit. Gain over classic: SD of the error of the classic estimate minus that of the trained estimator [95\,\% interval from 1000 resamples of athletes].}\label{tab:trainedtransfer}
+\input{tables/tab_s_trained_transfer}
+\end{table}
+
+% =========================================================================================
+\section{Public table of runs}\label{s:table}
+The file \texttt{analysis\_runs.csv} of the repository has one row for each of the \FlowIruns{} valid runs. It contains no time series and no position. Its columns are: the identifier of the workout and of the user in FitRec (\texttt{id}, \texttt{userId}); the sex and sport stated in the dataset; duration, distance, climbing and sample spacing; whether the record repeats a session; the terrain class and the climbing class; whether the run and its runner belong to the original subset; the runner's \HRmax{} anchor; and, for each of the four reconstructions, the estimate, the number of valid windows, the number of flat comparators within $\pm$30 days and the terrain-associated difference. Every row of Table~2 of the article can be recomputed from this file with a few lines of code, without the recordings.
+
+% =========================================================================================
+\section{Relation to the earlier version}\label{s:earlier}
+A first version of this work was circulated as a preprint, with releases \texttt{v1.0.0} to \texttt{v1.2.0} of the code \citep{garcia2026}. It analysed the original subset only, explained the difference with a simulation, and proposed an estimator of our own. The present version (the second of the preprint, with release \texttt{v2.0.0} of the code) keeps the within-runner test and changes the rest:
+\begin{itemize}[leftmargin=*]
+\item the main analysis uses every valid run of every runner, and the earlier subset is reported next to it and next to the runners it left out;
+\item the selection of runs is reported in full, with comparisons of what is included and excluded and an analysis of the runs without a comparator;
+\item results are given runner by runner, and by grade within the run;
+\item the two assumptions of the method are checked against measured oxygen uptake in three open laboratory datasets;
+\item estimators trained on two of those datasets bound what the inputs of a watch can give, with and without knowledge of the runner's economy (Section~\ref{s:trained});
+\item the simulation and the estimator are no longer part of the article. Without measured oxygen uptake in the mountain runs, an estimator can be shown to depend less on terrain but not to be more accurate, and that question needs the study described at the end of the Discussion.
+\end{itemize}
+In the original subset the new pipeline reproduces the earlier estimates exactly (largest absolute difference 0 over a sample of 300 runs and the four reconstructions) and the earlier differences to the second decimal.
+
+% =========================================================================================
+\section{Reproducibility}\label{s:code}
+All the code is in the folder \texttt{terrain/} of the repository (release \texttt{v2.0.0}); it needs Python with NumPy, pandas, SciPy and Matplotlib, and scikit-learn for the trained estimators. With the FitRec file of running workouts in \texttt{data/fitrec/} and the three laboratory datasets in a folder of choice, the commands are, in order:
+
+\begin{center}\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.3cm}@{}}
+\toprule
+\texttt{python terrain/s1\_windows.py} & 30-s windows of every workout \\
+\texttt{python terrain/s2\_estimates.py} & estimates of the four reconstructions for every run \\
+\texttt{python terrain/s3\_field.py} & every field analysis and the public table of runs \\
+\texttt{python terrain/s4\_controls.py} & thinning experiment \\
+\texttt{python terrain/s7\_checks.py} & placebo, spread between runners, altitude, selection of windows \\
+\texttt{python terrain/lab\_dublin.py} (and \texttt{lab\_malaga.py}, \texttt{lab\_brillkram.py}) & laboratory checks \\
+\texttt{python terrain/lab\_ceiling.py} & estimators trained on the laboratory data \\
+\texttt{python terrain/s5\_figures.py} & figures \\
+\texttt{python terrain/s6\_tables.py} & every number and table of the article and of this document \\
+\bottomrule
+\end{tabular}
+\end{center}
+Seeds are fixed. The numbers in the text of the article and of this document are macros written by \texttt{s6\_tables.py} from the result files; the few rounded expressions in the prose (``about 3'', ``two thirds'') were checked against them. A complete run from the recordings reproduced every result file byte for byte, and a second run of \texttt{lab\_ceiling.py} reproduced its own in the same way.
+
+% =========================================================================================
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
+\bibitem[American College of Sports Medicine(2021)]{acsm2021} American College of Sports Medicine 2021 \emph{ACSM's Guidelines for Exercise Testing and Prescription} 11th edn (Philadelphia, PA: Wolters Kluwer)
+\bibitem[Brill and Kram(2020)]{brill2020} Brill J W and Kram R 2020 Data for ``Does the preferred walk--run transition speed on steep inclines minimize energetic cost, heart rate or neither?'' (Zenodo) \url{https://doi.org/10.5281/zenodo.4397482}
+\bibitem[Brill and Kram(2021)]{brill2021} Brill J W and Kram R 2021 Does the preferred walk--run transition speed on steep inclines minimize energetic cost, heart rate or neither? \emph{J. Exp. Biol.} \textbf{224} jeb233056 \url{https://doi.org/10.1242/jeb.233056}
+\bibitem[DerSimonian and Laird(1986)]{dersimonian1986} DerSimonian R and Laird N 1986 Meta-analysis in clinical trials \emph{Control. Clin. Trials} \textbf{7} 177--88 \url{https://doi.org/10.1016/0197-2456(86)90046-2}
+\bibitem[Donne \emph{et~al.}(2024)]{donne2024} Donne B, Fleming N, Campbell G, Ward T, Crampton D and Mahony N 2024 Graded incremental test data (cycling, running, kayaking, rowing): an open access dataset, version 2 (Zenodo) \url{https://doi.org/10.5281/zenodo.10841412}
+\bibitem[Efron and Tibshirani(1993)]{efron1993} Efron B and Tibshirani R J 1993 \emph{An Introduction to the Bootstrap} (New York: Chapman \& Hall)
+\bibitem[Firstbeat Technologies(2014)]{firstbeat2014} Firstbeat Technologies 2014 Automated fitness level (VO$_2$max) estimation with heart rate and speed data White paper (Jyv\"askyl\"a: Firstbeat Technologies)
+\bibitem[Garc\'ia \emph{et~al.}(2026)]{garcia2026} Garc\'ia J A, Rodriguez-S\'anchez R and Fdez-Valdivia J 2026 Terrain dependence of heart-rate-based $\dot V$O$_{2\max}$ estimates: a laboratory-free within-runner field test, simulated mechanisms and a proof-of-concept estimator Earlier version of this work, manuscript and code, release v1.2.0 \url{https://github.com/rosadecsai/ascent-vo2max}
+\bibitem[Garmin(2025)]{garmin2025} Garmin Ltd 2025 Forerunner 970 owner's manual: Getting your VO2 max. estimate for running \url{https://www8.garmin.com/manuals/webhelp/} (accessed 4 October 2026)
+\bibitem[Minetti \emph{et~al.}(2002)]{minetti2002} Minetti A E, Moia C, Roi G S, Susta D and Ferretti G 2002 Energy cost of walking and running at extreme uphill and downhill slopes \emph{J. Appl. Physiol.} \textbf{93} 1039--46 \url{https://doi.org/10.1152/japplphysiol.01177.2001}
+\bibitem[Mongin \emph{et~al.}(2021)]{mongin2021data} Mongin D, Garc\'ia Romero J and Alvero Cruz J R 2021 Treadmill maximal exercise tests from the Exercise Physiology and Human Performance Lab of the University of Malaga, version 1.0.1 (PhysioNet) \url{https://doi.org/10.13026/7ezk-j442}
+\bibitem[Mongin \emph{et~al.}(2023)]{mongin2021} Mongin D, Chabert C, Courvoisier D S, Garc\'ia-Romero J and Alvero-Cruz J R 2023 Heart rate recovery to assess fitness: comparison of different calculation methods in a large cross-sectional study \emph{Res. Sports Med.} \textbf{31} 157--70 \url{https://doi.org/10.1080/15438627.2021.1954513}
+\bibitem[Ni \emph{et~al.}(2019)]{ni2019} Ni J, Muhlstein L and McAuley J 2019 Modeling heart rate and activity data for personalized fitness recommendation \emph{Proc. World Wide Web Conf. (WWW '19)} (New York: ACM) pp 1343--53 \url{https://doi.org/10.1145/3308558.3313643}
+\bibitem[Robb(2017)]{robb2017} Robb D 2017 An improved GAP model \emph{Strava Engineering} \url{https://medium.com/strava-engineering/an-improved-gap-model-8b07ae8886c3} (accessed 4 October 2026)
+\bibitem[Swain and Leutholtz(1997)]{swain1997} Swain D P and Leutholtz B C 1997 Heart rate reserve is equivalent to \%VO$_2$ reserve, not to \%VO$_{2\max}$ \emph{Med. Sci. Sports Exerc.} \textbf{29} 410--4 \url{https://doi.org/10.1097/00005768-199703000-00018}
+\bibitem[the5krunner(2021)]{the5krunner2021} the5krunner 2021 New VO2max features for Fenix \& Forerunners \ldots\ and Enduro \url{https://the5krunner.com/2021/01/28/new-vo2max-features-for-fenix-forerunners-and-enduro/} (accessed 4 October 2026)
+\bibitem[Wehrlin and Hall\'en(2006)]{wehrlin2006} Wehrlin J P and Hall\'en J 2006 Linear decrease in $\dot V$O$_{2\max}$ and performance with increasing altitude in endurance athletes \emph{Eur. J. Appl. Physiol.} \textbf{96} 404--12 \url{https://doi.org/10.1007/s00421-005-0081-9}
+\end{thebibliography}
+
+\end{document}
