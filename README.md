@@ -1,9 +1,118 @@
-# ASCENT — terrain dependence of heart-rate-based VO2max estimates
+# Terrain dependence of heart-rate-based VO2max estimates
 
-Code accompanying the article *"Terrain dependence of heart-rate-based VO2max estimates: a
-laboratory-free within-runner field test, simulated mechanisms and a proof-of-concept
-estimator"* (J. A. García, R. Rodriguez-Sánchez and J. Fdez-Valdivia, University of Granada),
-under review, and the earlier preprint (`report/arxiv.tex`, `report/arxiv.pdf`).
+Code and result files of the article *"Terrain dependence of heart-rate-based estimates of maximal
+oxygen uptake: a within-runner field test on public recordings, with checks against open laboratory
+data"* (J. A. García, R. Rodriguez-Sánchez and J. Fdez-Valdivia, University of Granada), a
+preprint (version 2, December 2026; not peer reviewed). Its PDF and LaTeX sources are in
+`report/terrain/`.
+
+**Release `v2.0.0`** is the code of that article. It is a new analysis and lives in `terrain/`:
+
+- the within-runner field test now uses **every valid run of every runner** of the FitRec
+  (Endomondo) dataset (81,215 runs of 830 runners); the subset analysed in the earlier releases
+  (9,962 runs of 158 runners) is reported next to it, and so are the runners it left out;
+- the selection of runs is reported step by step, with comparisons of what is included and
+  excluded, results runner by runner, by grade within the run, and for the runs that have no flat
+  run close in time;
+- the two assumptions of the heart-rate–speed method (a fixed oxygen cost of running, and equal
+  fractions of heart-rate reserve and oxygen-uptake reserve) are checked against **measured oxygen
+  uptake** in three open laboratory datasets;
+- regression models trained on two of those datasets (`lab_ceiling.py`) bound what an estimator
+  can reach with the inputs of a watch, and what it reaches once the runner's oxygen cost is known;
+- the article no longer contains the simulation or the ASCENT estimator. Their code is unchanged
+  in `ascent/` and `experiments/` (releases `v1.0.0` to `v1.2.0`, described below).
+
+**What the code does and does not show.** The field test compares the estimate from a run with the
+estimates from the same runner's flat runs. It measures whether an estimator depends on terrain;
+it does not measure accuracy, because no VO2max was measured in those runners. The four
+"reconstructions" follow the publicly described heart-rate–speed principle with settings that are
+our own choices; they are not any manufacturer's algorithm.
+
+## The terrain test (`terrain/`, release v2.0.0)
+
+```
+terrain/
+  s0_convert.py     optional: memory-mappable copies of the FitRec extract (less memory with many workers)
+  s1_windows.py     one pass over every running workout: descriptors and 30-s window statistics
+  core.py           classes, selection criteria, heart-rate anchors, the four reconstructions
+  s2_estimates.py   estimates of every reconstruction for every run (and the variants of the robustness checks)
+  s3_field.py       every field analysis (two-level bootstrap in `boot`) and the public table of runs
+  s4_controls.py    thinning experiment on the finely sampled runs (and a flat-against-flat comparison kept for reference)
+  lab_common.py, lab_dublin.py, lab_malaga.py, lab_brillkram.py
+                    checks against measured oxygen uptake in three open laboratory datasets
+  lab_ceiling.py    estimators trained on the two level datasets, cross-validated by athlete (needs scikit-learn)
+  lab_ceiling_report.py
+                    macros, tables and figure of those estimators (called by s5_figures.py and s6_tables.py)
+  s7_checks.py      checks on how far the results can be read: placebo with flat runs, spread between runners,
+                    altitude, what the validity rules remove by grade, other thresholds and stays
+  s5_figures.py     figures
+  s6_tables.py      every number (report/terrain/numbers.tex) and table (report/terrain/tables/) of the article
+results/terrain/
+  field/            result files of the field test (CSV, JSON), including analysis_runs.csv
+  lab/              summaries of the laboratory checks and of the trained estimators
+  figures/          the figures of the article (PDF)
+report/terrain/     the preprint (PDF and LaTeX sources), with the number macros and LaTeX tables written by s6_tables.py
+```
+
+`results/terrain/field/analysis_runs.csv` has one row per valid run (81,215 rows): the identifiers
+of the workout and of the user in FitRec, sex and sport as stated in the dataset, duration,
+distance, climbing, sample spacing, terrain and climbing class, membership of the earlier subset,
+the runner's HRmax anchor and, for each reconstruction, the estimate, the number of valid windows,
+the number of flat comparators within ±30 days and the terrain-associated difference. It holds no
+time series and no positions. The main table of the article can be recomputed from it.
+
+### Data (not included)
+
+| Dataset | Where | Put it in |
+|---|---|---|
+| FitRec / Endomondo (Ni, Muhlstein & McAuley 2019), `endomondoHR.json.gz` | https://cseweb.ucsd.edu/~jmcauley/datasets.html | run `tools/filtrar_fitrec.py`, move its output to `data/fitrec/` |
+| Graded incremental tests, Dublin (Donne et al. 2024), `data_v2.zip` | https://doi.org/10.5281/zenodo.10841412 | unzip to `data/lab/dublin/` (so that `data/lab/dublin/data/Data_Summary.xlsx` exists) |
+| Treadmill maximal tests, Málaga (Mongin et al. 2021), version 1.0.1 | https://doi.org/10.13026/7ezk-j442 | unzip to `data/lab/malaga/` |
+| Walking and running on inclines (Brill & Kram 2020), `data.xlsx` | https://doi.org/10.5281/zenodo.4397482 | `data/lab/data.xlsx` |
+
+Other locations can be given with the environment variables `FITREC_DIR`, `LAB_DIR` and
+`TERRAIN_OUT` (see the head of each script). None of these datasets is redistributed here; please
+cite their authors. The per-test files that the laboratory scripts write are not in the repository
+either; they are rebuilt by running the scripts.
+
+### Reproducing the article
+
+From the folder `terrain/` (about 25 min on a 16-core computer; most of it is the bootstrap of `s3_field.py`; `s5_figures.py` needs the output of `s7_checks.py`):
+
+```
+python s0_convert.py          # optional
+python s1_windows.py 12       # 12 worker processes
+python s2_estimates.py
+python s3_field.py 12
+python s4_controls.py 12
+python s7_checks.py
+python lab_dublin.py && python lab_malaga.py && python lab_brillkram.py
+python lab_ceiling.py         # about 10 min; after lab_dublin.py and lab_malaga.py
+python s5_figures.py
+python s6_tables.py
+```
+
+Seeds are fixed. Requirements: Python ≥ 3.10, numpy, scipy, pandas, matplotlib, openpyxl
+(and scikit-learn for `lab_ceiling.py`).
+`s2_estimates.py check` compares the estimates with those of `ascent.estimators.reconstruction`
+(the code of the earlier releases) on a sample of runs; they are identical. In the earlier subset,
+`s3_field.py` reproduces the differences of release `v1.2.0`. `s5_figures.py`, run on its own, uses
+plain matplotlib settings; the figures of the article were drawn with the same functions under a
+house style, so fonts and spacing differ slightly.
+
+The top climbing class is written "≥40 m/km" in the article; the result files keep the internal
+key `>40` for it. The set called "original subset" in the article has the key `design` in the
+result files, and "all valid runs" the key `all`.
+
+---
+
+# Earlier releases (v1.0.0 to v1.2.0): simulation and the ASCENT estimator
+
+The rest of this file describes the code of the earlier version of this work, *"Terrain dependence
+of heart-rate-based VO2max estimates: a laboratory-free within-runner field test, simulated
+mechanisms and a proof-of-concept estimator"*, and of its preprint (`report/arxiv.tex`,
+`report/arxiv.pdf`). That code is kept unchanged. ASCENT is a proof of concept, not a validated
+estimator; the preprint is an earlier text whose stronger wording the later versions withdraw.
 
 **Releases.** `v1.0.0` is the code of the original submission, `v1.1.0` that of the first revision
 and `v1.2.0` that of the second revision. The estimators and their settings are identical in the
@@ -18,13 +127,6 @@ sample size, and a check of the records that the dataset stores more than once
 session; without them no trimmed mean changes by more than 0.15 ml/kg/min). Every two-level bootstrap interval of a trimmed mean now uses 2000 resamples (some robustness rows used 500 in
 `v1.1.0`); no point estimate changed. The top climbing class is labelled ">=40 m/km" in the article
 (it always included 40); the result files keep the internal key `>40` for it.
-
-**What the code does and does not show.** The field test compares the estimate from a run with
-the estimates from the same runner's flat runs. It measures whether an estimator depends on
-terrain; it does not measure accuracy, because no measured VO2max is available. The four
-"reconstructions" follow the publicly described heart-rate–speed principle with settings that are
-our own choices; they are not any manufacturer's algorithm. ASCENT is a proof of concept, not a
-validated estimator. The preprint is an earlier text whose stronger wording the article withdraws.
 
 ASCENT (Altitude-, Slope- and Cardiac-kinetics-corrected Estimation with uNcertainty-weighted
 Tracking) estimates VO2max from the signals a GPS sports watch records (time, heart rate, GPS
@@ -120,7 +222,7 @@ for day, value, sd, is_race in sessions:
     shown = trk.update(day, value, sd, race=is_race)
 ```
 
-## Reproducing the results
+## Reproducing the results of the earlier releases
 
 Run the steps in this order (times on 2 CPU cores):
 
