@@ -1,0 +1,12 @@
+step,runs,runners,removed
+"running workouts with HR, GPS and altitude",104498,848,0.0
+duration >= 25 min,89277,843,15221.0
+moving > 80 % of the time,85353,835,3924.0
+median HR > 100 bpm,84993,832,360.0
+mean sample spacing <= 30 s,84466,832,527.0
+mean altitude -100 to 3500 m,83865,831,601.0
+climbing <= 150 m/km,83806,831,59.0
+gain/loss imbalance <= 0.5,81269,830,2537.0
+altitude roughness <= 5 m,81215,830,54.0
+runners with >= 5 flat and >= 5 hilly valid runs (all their valid runs),32528,158,
+"design set: their most recent 30 flat, 60 hilly and 20 intermediate runs",9962,158,

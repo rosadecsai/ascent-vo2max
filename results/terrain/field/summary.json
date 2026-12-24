@@ -1,0 +1,308 @@
+{
+ "flow": [
+  {
+   "step": "running workouts with HR, GPS and altitude",
+   "runs": 104498,
+   "runners": 848,
+   "removed": 0
+  },
+  {
+   "step": "duration >= 25 min",
+   "runs": 89277,
+   "runners": 843,
+   "removed": 15221
+  },
+  {
+   "step": "moving > 80 % of the time",
+   "runs": 85353,
+   "runners": 835,
+   "removed": 3924
+  },
+  {
+   "step": "median HR > 100 bpm",
+   "runs": 84993,
+   "runners": 832,
+   "removed": 360
+  },
+  {
+   "step": "mean sample spacing <= 30 s",
+   "runs": 84466,
+   "runners": 832,
+   "removed": 527
+  },
+  {
+   "step": "mean altitude -100 to 3500 m",
+   "runs": 83865,
+   "runners": 831,
+   "removed": 601
+  },
+  {
+   "step": "climbing <= 150 m/km",
+   "runs": 83806,
+   "runners": 831,
+   "removed": 59
+  },
+  {
+   "step": "gain/loss imbalance <= 0.5",
+   "runs": 81269,
+   "runners": 830,
+   "removed": 2537
+  },
+  {
+   "step": "altitude roughness <= 5 m",
+   "runs": 81215,
+   "runners": 830,
+   "removed": 54
+  },
+  {
+   "step": "runners with >= 5 flat and >= 5 hilly valid runs (all their valid runs)",
+   "runs": 32528,
+   "runners": 158,
+   "removed": NaN
+  },
+  {
+   "step": "design set: their most recent 30 flat, 60 hilly and 20 intermediate runs",
+   "runs": 9962,
+   "runners": 158,
+   "removed": NaN
+  }
+ ],
+ "workouts_all_sports_note": "the FitRec release has 253020 workouts of 1104 users; the extract keeps running workouts with HR, GPS and altitude",
+ "participants": {
+  "design": {
+   "n": 158,
+   "n_runs": 9962,
+   "male": 143,
+   "female": 14,
+   "unknown": 1,
+   "runs_med": 59.0,
+   "runs_q1": 55.0,
+   "runs_q3": 69.75,
+   "span_med_days": 794.3415162037037,
+   "year_min": 2008,
+   "year_max": 2016,
+   "share_2013_2015": 94.98092752459345,
+   "dur_med": 57.583333333333336,
+   "dur_q1": 40.97083333333333,
+   "dur_q3": 81.6,
+   "dist_med": 9.98827587890625,
+   "v_med": 2.9758354096683965,
+   "hrmax_med": 185.0625,
+   "hrmax_q1": 179.18309776785713,
+   "hrmax_q3": 193.57296874999997,
+   "hrmax_at_cap": 16,
+   "hrmax_at_floor": 0,
+   "spacing_med": 7.086,
+   "flat": 3835,
+   "mid": 3052,
+   "hilly": 3075,
+   "steep": 726,
+   "orienteering": 122
+  },
+  "nocap": {
+   "n": 158,
+   "n_runs": 32528,
+   "male": 143,
+   "female": 14,
+   "unknown": 1,
+   "runs_med": 160.0,
+   "runs_q1": 97.25,
+   "runs_q3": 286.25,
+   "span_med_days": 990.4857233796297,
+   "year_min": 2006,
+   "year_max": 2016,
+   "share_2013_2015": 87.85046728971963,
+   "dur_med": 56.95,
+   "dur_q1": 41.166666666666664,
+   "dur_q3": 78.46666666666667,
+   "dist_med": 10.04896728515625,
+   "v_med": 3.0463109274236397,
+   "hrmax_med": 185.0625,
+   "hrmax_q1": 179.18309776785713,
+   "hrmax_q3": 193.57296874999997,
+   "hrmax_at_cap": 16,
+   "hrmax_at_floor": 0,
+   "spacing_med": 6.968,
+   "flat": 11736,
+   "mid": 16681,
+   "hilly": 4111,
+   "steep": 1012,
+   "orienteering": 510
+  },
+  "all": {
+   "n": 830,
+   "n_runs": 81215,
+   "male": 725,
+   "female": 97,
+   "unknown": 8,
+   "runs_med": 58.5,
+   "runs_q1": 14.0,
+   "runs_q3": 136.75,
+   "span_med_days": 663.5909664351852,
+   "year_min": 2006,
+   "year_max": 2016,
+   "share_2013_2015": 90.93640337376101,
+   "dur_med": 55.81666666666667,
+   "dur_q1": 40.75,
+   "dur_q3": 75.96666666666667,
+   "dist_med": 9.99182421875,
+   "v_med": 3.022179814520098,
+   "hrmax_med": 182.97575,
+   "hrmax_q1": 176.09,
+   "hrmax_q3": 191.54294270833333,
+   "hrmax_at_cap": 60,
+   "hrmax_at_floor": 7,
+   "spacing_med": 6.84,
+   "flat": 36730,
+   "mid": 38082,
+   "hilly": 6403,
+   "steep": 1540,
+   "orienteering": 922
+  },
+  "others": {
+   "n": 672,
+   "n_runs": 48687,
+   "male": 582,
+   "female": 83,
+   "unknown": 7,
+   "runs_med": 38.5,
+   "runs_q1": 10.0,
+   "runs_q3": 106.0,
+   "span_med_days": 582.1819849537037,
+   "year_min": 2007,
+   "year_max": 2016,
+   "share_2013_2015": 92.99813091790416,
+   "dur_med": 55.083333333333336,
+   "dur_q1": 40.5,
+   "dur_q3": 74.58333333333333,
+   "dist_med": 9.9656904296875,
+   "v_med": 3.0059564410434656,
+   "hrmax_med": 182.109375,
+   "hrmax_q1": 175.33717032967033,
+   "hrmax_q3": 190.7603380681818,
+   "hrmax_at_cap": 44,
+   "hrmax_at_floor": 7,
+   "spacing_med": 6.756,
+   "flat": 24994,
+   "mid": 21401,
+   "hilly": 2292,
+   "steep": 528,
+   "orienteering": 412
+  }
+ },
+ "duplicates": {
+  "design": {
+   "records": 9962,
+   "distinct": 9741
+  },
+  "all": {
+   "records": 81215,
+   "distinct": 79262
+  }
+ },
+ "runner_groups": {
+  "design": 158,
+  "others": 672,
+  "in_all": 617,
+  "not_in_all": 213,
+  "male_design": 90.50632911392405,
+  "male_others": 86.60714285714286,
+  "female_design": 14,
+  "female_others": 83,
+  "female_in_all": 64,
+  "male_in_all": 546,
+  "others_in_all": 461
+ },
+ "noise": {
+  "design": {
+   "G_flat": {
+    "control_sd": 2.0188676478680043,
+    "session_sd": 2.9864266858670145
+   },
+   "G_trail": {
+    "control_sd": 2.0813470203027125,
+    "session_sd": 3.0465042627553154
+   },
+   "G_trail_nodesc": {
+    "control_sd": 2.0777188817260885,
+    "session_sd": 3.0886780814806194
+   },
+   "G_trail_hrgap": {
+    "control_sd": 2.0730814411272105,
+    "session_sd": 3.0612418344235905
+   }
+  },
+  "all": {
+   "G_flat": {
+    "control_sd": 3.7350721759434786,
+    "session_sd": 3.1557994912595118
+   },
+   "G_trail": {
+    "control_sd": 3.7972090081591032,
+    "session_sd": 3.1783400853325334
+   },
+   "G_trail_nodesc": {
+    "control_sd": 3.7826354388555212,
+    "session_sd": 3.178580838773735
+   },
+   "G_trail_hrgap": {
+    "control_sd": 3.8002381531410414,
+    "session_sd": 3.207762885563791
+   }
+  },
+  "others": {
+   "G_flat": {
+    "control_sd": 4.578897633870297,
+    "session_sd": 3.042764799546288
+   },
+   "G_trail": {
+    "control_sd": 4.639460291895409,
+    "session_sd": 3.065746249099465
+   },
+   "G_trail_nodesc": {
+    "control_sd": 4.623240194749273,
+    "session_sd": 3.0972576715231668
+   },
+   "G_trail_hrgap": {
+    "control_sd": 4.640988122949694,
+    "session_sd": 3.109688577625172
+   }
+  }
+ },
+ "slopes_individual": {},
+ "analysis_runs": {
+  "rows": 81215,
+  "columns": [
+   "id",
+   "userId",
+   "gender",
+   "sport",
+   "duration_min",
+   "distance_km",
+   "climbing_m_per_km",
+   "sample_spacing_s",
+   "repeated_record",
+   "terrain",
+   "climbing_class",
+   "in_design_set",
+   "runner_in_design_set",
+   "hr_max_anchor",
+   "estimate_Classic",
+   "estimate_Trail",
+   "estimate_No-descent",
+   "estimate_HR-GAP",
+   "valid_windows_Classic",
+   "valid_windows_Trail",
+   "valid_windows_No-descent",
+   "valid_windows_HR-GAP",
+   "difference_Classic",
+   "comparators_Classic",
+   "difference_Trail",
+   "comparators_Trail",
+   "difference_No-descent",
+   "comparators_No-descent",
+   "difference_HR-GAP",
+   "comparators_HR-GAP"
+  ]
+ }
+}
